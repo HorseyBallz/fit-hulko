@@ -37,6 +37,12 @@
 :root[data-theme="dark"]{--c-pass:#3aa870;--c-prog:#5a90dc;--c-org:#ff9a3d;--c-yel:#f5d040}
 :root[data-mode="light"]{--c-pass:#1d7a4a;--c-prog:#1f4f8f;--c-org:#d9650b;--c-yel:#d4a000}
 :root[data-mode="dark"]{--c-pass:#3aa870;--c-prog:#5a90dc;--c-org:#ff9a3d;--c-yel:#f5d040}
+/* version 4 (Orloj) in the version history: faded blues, dark blue text on light, light text on dark */
+:root{--v4a:#e3edf9;--v4b:#c5d9f1;--v4ink:#1f4f8f;--v4glow:#5a90dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--v4a:#1b2a3d;--v4b:#2a4266;--v4ink:#d3e3f8;--v4glow:#7fb0ef}}
+:root[data-theme="dark"]{--v4a:#1b2a3d;--v4b:#2a4266;--v4ink:#d3e3f8;--v4glow:#7fb0ef}
+:root[data-mode="light"]{--v4a:#e3edf9;--v4b:#c5d9f1;--v4ink:#1f4f8f;--v4glow:#5a90dc}
+:root[data-mode="dark"]{--v4a:#1b2a3d;--v4b:#2a4266;--v4ink:#d3e3f8;--v4glow:#7fb0ef}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 .sumhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
@@ -174,6 +180,7 @@ body.editing .win.lifted .winbar{cursor:grabbing;border-color:var(--blue)}
 .edtxt b{font-size:14px}
 .edtxt span{font-size:12px;color:var(--muted)}
 .edacts{display:flex;gap:6px}
+.edbar>.seg{flex:1 1 100%}
 .edacts .btn{padding:7px 14px}
 body.editing .bbar{display:none}
 /* version history page */
@@ -202,10 +209,19 @@ body.inlog .mbox.sets{max-width:460px;grid-template-columns:1fr}
 /* a major update: its list item has a blue edge and its page opens with a blue banner (--card text on --blue reads in both themes) */
 .logitem.major{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));background:color-mix(in srgb,var(--blue) 6%,var(--card))}
 .logitem.major.on{border-color:var(--blue)}
-.logitem.major .lv{color:var(--card);background:var(--blue)}
-.lmaj{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;color:var(--card);background:var(--blue);vertical-align:1px;white-space:nowrap}
+.logitem.major .lv,.logitem.sub .lv{color:var(--v4ink);background:linear-gradient(135deg,var(--v4b),var(--v4a))}
+.lmaj{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;color:var(--v4ink);background:linear-gradient(135deg,var(--v4b),var(--v4a));vertical-align:1px;white-space:nowrap}
 .logmain.major{border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}
-.logmajor{position:relative;overflow:hidden;margin:0;padding:20px 20px 16px;border-radius:14px;background:var(--blue);color:var(--card);text-align:center}
+.logmajor{position:relative;overflow:hidden;margin:0;padding:20px 20px 16px;border-radius:14px;background:linear-gradient(110deg,var(--v4b),var(--v4a) 60%,var(--v4b));color:var(--v4ink);text-align:center}
+/* 4.0 was the big one: a soft glow on its list item and a light sweeping across its banner */
+.logmajor::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-110%);pointer-events:none}
+.logmajor.sub::after{display:none}
+@media (prefers-reduced-motion:no-preference){
+  :root:not([data-perf="low"]) .logitem.major{animation:majglow 2.6s ease-in-out infinite alternate}
+  :root:not([data-perf="low"]) .logmajor::after{animation:majshine 3.6s ease-in-out infinite}
+}
+@keyframes majglow{from{box-shadow:0 0 0 1px color-mix(in srgb,var(--v4glow) 18%,transparent),0 0 6px color-mix(in srgb,var(--v4glow) 16%,transparent)}to{box-shadow:0 0 0 1px color-mix(in srgb,var(--v4glow) 42%,transparent),0 0 22px color-mix(in srgb,var(--v4glow) 42%,transparent)}}
+@keyframes majshine{0%{transform:translateX(-110%)}40%,100%{transform:translateX(110%)}}
 .logmajor span{display:block;font-family:var(--f-display);font-size:clamp(28px,6vw,44px);font-weight:600;line-height:1.05;letter-spacing:-.02em}
 .logmajor small{display:block;margin-top:8px;font-size:12.5px;font-weight:600;opacity:.9}
 /* the codename: a small "Version 4" over the big name, and why the version carries it under the banner */
@@ -214,11 +230,10 @@ body.inlog .mbox.sets{max-width:460px;grid-template-columns:1fr}
 /* an update of a major version (4.1, 4.2 …): the same blue, quieter */
 .logitem.sub{border-color:color-mix(in srgb,var(--blue) 25%,var(--line));background:color-mix(in srgb,var(--blue) 3%,var(--card))}
 .logitem.sub.on{border-color:color-mix(in srgb,var(--blue) 65%,var(--line))}
-.logitem.sub .lv{color:var(--card);background:var(--blue)}
-.lmaj.sub{background:none;color:var(--blue);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 45%,transparent)}
+.lmaj.sub{background:none;color:var(--v4ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--v4glow) 45%,transparent)}
 .logmain.sub{border-color:color-mix(in srgb,var(--blue) 25%,var(--line))}
 .logmajor.sub{padding:12px 16px;opacity:.92}
-.logmajor.sub span{font-size:clamp(20px,4.6vw,26px)}
+.logmajor.sub span{font-size:clamp(24px,5.6vw,32px)}
 .logmajor.sub small{margin-top:4px}
 .logcat .tag{display:inline-block;font-family:var(--f-body);font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px}
 .logcat.n .tag{background:var(--ok-soft);color:var(--ok)}
@@ -446,6 +461,21 @@ body.inlog .setwrap{max-width:460px}
 .setrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--line)}
 .setk{font-size:14px;font-weight:600;display:grid;gap:2px;min-width:0;flex:1 1 140px}
 .setk small{font-size:12px;font-weight:400;color:var(--muted);line-height:1.35}
+/* a fold: one row that opens to the settings that belong together (theme + colour, dates + hours and minutes) */
+.setfold{border-bottom:1px solid var(--line)}
+.setgrp>.setfold:last-child{border-bottom:0}
+.setfold>summary{list-style:none;cursor:pointer;border-bottom:0;flex-wrap:nowrap}
+.setfold>summary::-webkit-details-marker{display:none}
+.setfold>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6px 4px 0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s}
+.setfold[open]>summary::after{transform:translateY(4px) rotate(-135deg)}
+.setfold.shut>summary::after{transform:rotate(45deg)}
+.setin{margin:0 0 12px;padding:0 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.setin>.setrow:last-child{border-bottom:0}
+@media (prefers-reduced-motion:no-preference){.setfold[open] .setin{animation:fadein .3s ease-out}}
+/* the beta site's mark: the logo, the name and the amber BETA badge it wears on beta.hulko.xyz */
+.betalogo{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-display);font-size:16px;font-weight:700;color:var(--ink)}
+.betalogo .hlogo{width:24px;height:24px}
+.betalogo i{font:800 10px/1 Helvetica,Arial,sans-serif;font-style:normal;letter-spacing:.06em;padding:3px 5px;border-radius:5px;background:#f5a623;color:#14202e}
 /* failed course: just the verdict and the two ways forward */
 .failview{display:grid;justify-items:center;gap:8px;text-align:center;padding:16px 6px 8px}
 .failview .fx{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--bad-soft);color:var(--bad);font-size:22px;font-weight:700;box-shadow:0 0 0 6px color-mix(in srgb,var(--bad) 10%,transparent)}
@@ -902,6 +932,9 @@ input.optq{width:100%;background:var(--paper);border:1px solid var(--line);borde
 .addrow select{text-overflow:ellipsis}
 .btn{border:1px solid var(--pri);background:var(--pri);color:var(--on-pri);border-radius:7px;padding:5px 12px;font-size:13px;font-weight:500;cursor:pointer}
 .foot{font-size:12px;color:var(--muted);display:grid;gap:6px;max-width:72ch;margin:0 auto;text-align:center;justify-items:center}
+.footrep{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;text-decoration:none;padding:4px 8px;border-radius:6px}
+.footrep:hover{color:var(--ink);background:var(--card)}
+.footrep svg{width:14px;height:14px}
 .foot h3{font-family:var(--f-body);font-size:13px;color:var(--ink)}
 .grades{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:flex-start}
 .grades .gm{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
@@ -955,6 +988,11 @@ input.optq{width:100%;background:var(--paper);border:1px solid var(--line);borde
   <div class="edbar" id="edbar" role="toolbar" aria-label="Layout" hidden>
     <div class="edtxt"><b id="ed-title">Editing layout</b><span id="ed-hint"></span></div>
     <div class="edacts"><button type="button" class="btn plain" id="ed-reset">Reset</button><button type="button" class="btn" id="ed-done">Done</button></div>
+    <div class="seg slide" data-key="layp" role="group" aria-label="Layout preset"><span class="thumb" aria-hidden="true"></span>
+      <button type="button" data-layp="min">Minimal</button>
+      <button type="button" data-layp="std">Standard</button>
+      <button type="button" data-layp="all">Everything</button>
+    </div>
   </div>
   <nav class="bbar" id="bbar" aria-label="Sections">
     <button type="button" data-jump="summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-bb="bbProg">Progress</span></button>
@@ -992,12 +1030,14 @@ input.optq{width:100%;background:var(--paper);border:1px solid var(--line);borde
         <button id="lang-en" type="button" aria-pressed="true">EN</button>
         <button id="lang-sk" type="button" aria-pressed="false">SK</button>
       </div></div>
+    <details class="setfold"><summary class="setrow"><span class="setk"><span data-t="foldLook">Theme and colour</span><small data-t="foldLookD"></small></span></summary><div class="setin">
     <div class="setrow"><span class="setk" data-t="setTheme">Theme</span>
       <div class="seg slide" data-key="theme" role="group" aria-label="Theme"><span class="thumb" aria-hidden="true"></span>
         <button id="th-light" type="button" aria-pressed="false">Light</button>
         <button id="th-dark" type="button" aria-pressed="false">Dark</button>
       </div></div>
     <div class="setrow"><span class="setk" data-t="accT">Colour</span><div class="swatches" role="group" aria-label="Colour"></div></div>
+    </div></details>
     <div class="setrow"><span class="setk"><span data-t="setPerf">Animations &amp; effects</span><small id="perf-desc"></small></span>
       <div class="seg slide" data-key="perf" role="group" aria-label="Animations and effects"><span class="thumb" aria-hidden="true"></span>
         <button type="button" data-perf="full" data-t="perfFull">Full</button>
@@ -1019,19 +1059,15 @@ input.optq{width:100%;background:var(--paper);border:1px solid var(--line);borde
     </div></section>
     </div><div class="setcol setc2">
     <section class="setsec" data-full><h3 class="setgh" data-t="sgCourse">Courses &amp; layout</h3><div class="setgrp">
+    <details class="setfold"><summary class="setrow"><span class="setk"><span data-t="foldDt">Dates and time</span><small data-t="foldDtD"></small></span></summary><div class="setin">
     <div class="setrow"><span class="setk"><span data-t="dtT">Exam dates</span><small data-t="dtDesc"></small></span>
       <button type="button" class="wsw" role="switch" id="dt-sw" aria-checked="true"><span></span></button></div>
     <div class="setrow"><span class="setk"><span data-t="pcT">Hours and minutes</span><small data-t="pcDesc"></small></span>
       <button type="button" class="wsw" role="switch" id="pc-sw" aria-checked="false"><span></span></button></div>
+    </div></details>
     <div class="setrow"><span class="setk"><span data-t="ttT">Timetable</span><small id="tt-desc"></small></span>
       <div class="bkbtns"><button type="button" class="btn plain" id="tt-load" data-t="ttLoad">Import .ics</button><button type="button" class="btn plain" id="tt-del" data-t="ttDel" hidden>Remove</button>
       <input type="file" id="tt-file" accept=".ics,text/calendar" hidden></div></div>
-    <div class="setrow"><span class="setk"><span data-t="layPre">Layout preset</span><small id="lp-desc"></small></span>
-      <div class="seg slide" data-key="layp" role="group" aria-label="Layout preset"><span class="thumb" aria-hidden="true"></span>
-        <button type="button" data-layp="min">Minimal</button>
-        <button type="button" data-layp="std">Standard</button>
-        <button type="button" data-layp="all">Everything</button>
-      </div></div>
     <div class="setrow"><span class="setk"><span data-t="layT">Layout</span><small data-t="layDesc"></small></span>
       <button type="button" class="btn plain" id="lay-edit" data-t="layEdit">Edit layout</button></div>
     </div></section>
@@ -1042,8 +1078,6 @@ input.optq{width:100%;background:var(--paper);border:1px solid var(--line);borde
       <button type="button" class="btn plain" id="log-open" data-t="logOpen">See what's new</button></div>
     <div class="setrow"><span class="setk"><span data-t="welT">Setup guide</span><small data-t="welDesc"></small></span>
       <button type="button" class="btn plain" id="wel-replay" data-t="welReplay">Replay setup</button></div>
-    <div class="setrow"><span class="setk"><span data-t="repT">Report a problem</span><small data-t="repDesc"></small></span>
-      <a class="btn plain" id="rep-link" href="https://github.com/HorseyBallz/fit-hulko/issues/new" target="_blank" rel="noopener" data-t="repBtn">Open on GitHub</a></div>
     </div></section>
     </div>
     <p class="setnote" data-t="setSaved">Saved on this device.</p>
@@ -1325,7 +1359,7 @@ Object.assign(T.en,{
   msD:{pass1:"Pass any course",firstA:"Get an A in any course",clean:"Pass every course of a semester without a failed exam term",half:"Pass 90 credits",all:"Pass 180 credits"},
   ccT:"Credits per semester",ccPass:"Passed",ccProg:"In progress",ccPace:"30 a semester",ccFail:"Failed",goT:"Game over",goBand:"3 failed courses. This is your final data; exit or start over to begin a new study.",goOverT:"Start over?",goExitT:"Leave and start over?",
   goOverB:"Your points, courses and history are cleared so you can begin a new study. Your settings stay: language, theme, layout and timetable.",goOverYes:"Start over",goAll:"Also reset my settings (theme, layout, timetable, animations) and show the setup again",goFresh:"A fresh start. Good luck!",
-  welT:"Setup guide",welDesc:"Language, theme, year, layout and timetable, step by step.",welReplay:"Replay setup",goBody:"3 failed courses: under the BUT rules your studies end here. If one of them was a mistake, undo it.",goUndo:c=>`Undo the last fail (${c})`,goStay:"Look at my data",goReset:"Start over",crT:"Credits",crV:{sem:"Semester",year:"Year",all:"Whole study"},crPrev:"Previous",crNext:"Next",crPassed:"passed",
+  welT:"Setup guide",welDesc:"Language, theme, year, layout and timetable, step by step.",welReplay:"Replay setup",foldLook:"Theme and colour",foldLookD:"Light or dark, and the colour of the buttons.",foldDt:"Dates and time",foldDtD:"Exam dates, deadlines and hours and minutes in countdowns.",goBody:"3 failed courses: under the BUT rules your studies end here. If one of them was a mistake, undo it.",goUndo:c=>`Undo the last fail (${c})`,goStay:"Look at my data",goReset:"Start over",crT:"Credits",crV:{sem:"Semester",year:"Year",all:"Whole study"},crPrev:"Previous",crNext:"Next",crPassed:"passed",
   crOver:"<b>3 failed courses:</b> under the BUT rules you can't continue your studies.",crSemNote:y=>`This semester counts toward year ${y}'s minimum of 30 credits.`,
   crMet:n=>`<b>Minimum reached:</b> ${n} credits passed.`,crCant:(n,m)=>`<b>${n} can't be reached:</b> only ${m} credits are still possible here.`,
   crNeed:(n,m)=>`<b>${n} more credits</b> needed for the minimum · ${m} still open`,cr65:n=>`<b>${n} credits enrolled:</b> FIT allows 65 a year; 70 to 80 only with good results, at most 80.`,
@@ -1389,7 +1423,7 @@ Object.assign(T.sk,{
   msD:{pass1:"Absolvuj ľubovoľný predmet",firstA:"Získaj A z ľubovoľného predmetu",clean:"Absolvuj všetky predmety semestra bez neúspešného termínu skúšky",half:"Získaj 90 kreditov",all:"Získaj 180 kreditov"},
   ccT:"Kredity za semester",ccPass:"Získané",ccProg:"Prebieha",ccPace:"30 za semester",ccFail:"Neúspešné",goT:"Koniec hry",goBand:"3 neúspešné predmety. Toto sú tvoje konečné údaje; odíď alebo začni odznova a začneš nové štúdium.",goOverT:"Začať odznova?",goExitT:"Odísť a začať odznova?",
   goOverB:"Tvoje body, predmety a história sa vymažú, aby si mohol začať nové štúdium. Nastavenia ostanú: jazyk, vzhľad, rozloženie a rozvrh.",goOverYes:"Začať odznova",goAll:"Vymazať aj nastavenia (vzhľad, rozloženie, rozvrh, animácie) a znova spustiť sprievodcu",goFresh:"Nový začiatok. Veľa šťastia!",
-  welT:"Sprievodca nastavením",welDesc:"Jazyk, vzhľad, ročník, rozloženie a rozvrh, krok za krokom.",welReplay:"Spustiť znova",goBody:"3 neúspešné predmety: podľa pravidiel VUT sa tu tvoje štúdium končí. Ak bol niektorý omyl, vráť ho.",goUndo:c=>`Vrátiť posledný neúspech (${c})`,goStay:"Pozrieť moje údaje",goReset:"Začať odznova",crT:"Kredity",crV:{sem:"Semester",year:"Ročník",all:"Celé štúdium"},crPrev:"Predchádzajúci",crNext:"Ďalší",crPassed:"získaných",
+  welT:"Sprievodca nastavením",welDesc:"Jazyk, vzhľad, ročník, rozloženie a rozvrh, krok za krokom.",welReplay:"Spustiť znova",foldLook:"Vzhľad a farba",foldLookD:"Svetlý alebo tmavý, a farba tlačidiel.",foldDt:"Dátumy a čas",foldDtD:"Termíny skúšok, odovzdania a hodiny a minúty v odpočtoch.",goBody:"3 neúspešné predmety: podľa pravidiel VUT sa tu tvoje štúdium končí. Ak bol niektorý omyl, vráť ho.",goUndo:c=>`Vrátiť posledný neúspech (${c})`,goStay:"Pozrieť moje údaje",goReset:"Začať odznova",crT:"Kredity",crV:{sem:"Semester",year:"Ročník",all:"Celé štúdium"},crPrev:"Predchádzajúci",crNext:"Ďalší",crPassed:"získaných",
   crOver:"<b>3 neúspešné predmety:</b> podľa pravidiel VUT v štúdiu nemôžeš pokračovať.",crSemNote:y=>`Tento semester sa počíta do minima 30 kreditov za ${y}. ročník.`,
   crMet:n=>`<b>Minimum splnené:</b> ${n} kreditov získaných.`,crCant:(n,m)=>`<b>${n} sa už nedá dosiahnuť:</b> zostáva možných len ${m} kreditov.`,
   crNeed:(n,m)=>`<b>Ešte ${n} kreditov</b> do minima · ${m} ešte otvorených`,cr65:n=>`<b>${n} zapísaných kreditov:</b> FIT dovoľuje 65 za rok; 70 až 80 len s dobrými výsledkami, najviac 80.`,
@@ -1449,7 +1483,7 @@ const TYPE={en:{"Cr+Ex":"Course credit + exam","Ex":"Exam","Cr":"Course credit",
 /* ---------- App version: the newest entry of the version log (data auto-saves do not count) ---------- */
 // like an app release: small fixes go into the current version, a new feature set gets the next number (3.5 → 3.6),
 // a big change starts a new major (3.x → 4.0)
-const APP_VER="4.8.0",APP_DATE="2026-11-19";
+const APP_VER="4.9.0",APP_DATE="2026-11-24";
 // every major version is named after a Brno landmark, the way macOS versions are named after places in California:
 // its x.0 opens with the name in big letters, and the updates after it (x.1, x.2 …) wear the same colours, quieter
 const CODENAMES={4:{n:"Orloj",why:["Named after the astronomical clock on Brno's Freedom Square, because version 4 is all about time: exam dates, deadlines and countdowns.","Pomenovaná podľa orloja na náměstí Svobody v Brne, lebo verzia 4 je celá o čase: termíny skúšok, odovzdania a odpočty."]}};
@@ -1459,6 +1493,14 @@ const codeOf=e=>CODENAMES[parseInt(e.v,10)];
    v = version; major = a major update (glows in the list and opens with its codename); n / i / f = new / improved /
    fixed, each item [English, Slovak] */
 const CHANGELOG=[
+ {v:"4.9.0",d:"2026-11-24",t:["Beta portal & live points","Beta portál a živé body"],link:["https://beta.hulko.xyz",["Open the beta portal","Otvoriť beta portál"]],
+  n:[["Beta portal: try future versions of Hulko before they come out. You can ask for access on beta.hulko.xyz or with the Hulko Beta button below","Beta portál: vyskúšaj budúce verzie Hulka skôr, než vyjdú. O prístup môžeš požiadať na beta.hulko.xyz alebo tlačidlom Hulko Beta nižšie"]],
+  i:[["Settings are shorter: Theme and Colour share one row that opens, and so do Exam dates and Hours and minutes. The layout presets moved into Edit layout, and Report a problem moved to the bottom of the page, under the version. The rows that open slide smoothly open and shut","Nastavenia sú kratšie: Vzhľad a Farba sú v jednom riadku, ktorý sa rozbalí, a rovnako Dátumy skúšok a Hodiny a minúty. Predvoľby rozloženia sú v Upraviť rozloženie a Nahlásiť problém je dole na stránke, pod verziou. Riadky, ktoré sa rozbaľujú, sa plynulo otvárajú aj zatvárajú"],
+     ["Edit layout: picking a preset folds and unfolds each window that changes, the same way as its own switch","Upraviť rozloženie: výber predvoľby zbalí alebo rozbalí každé okno, ktoré sa mení, rovnako ako jeho vlastný prepínač"],
+     ["Version history: version 4 wears faded blues, and 4.0, the big update, has its glow and the light sweeping across its banner back. In 4.1 to 4.9 the name Orloj on the banner is bigger","História verzií: verzia 4 má vyblednuté modré farby a 4.0, veľká aktualizácia, má späť svoju žiaru a svetlo prechádzajúce cez banner. V 4.1 až 4.9 je meno Orloj na banneri väčšie"],
+     ["Points: as you type them into a course, the totals count up or down to the new value, the bar slides along and a new grade pops in","Body: keď ich píšeš do predmetu, súčty sa dopočítajú na novú hodnotu, lišta sa posunie a nová známka naskočí"],
+     ["Game over: Start over is animated. The old study fades away and the fresh one comes in, and from Exit the tracker first closes, then starts over","Koniec hry: Začať odznova je animované. Staré štúdium zmizne a nové sa objaví, a cez Odísť sa tracker najprv zavrie a potom začne odznova"]],
+  f:[["Exam: typing the first digit of a score (the 4 of 45) no longer counts the term as failed. A score under the minimum only counts once you leave the box","Skúška: prvá číslica bodov (4 zo 45) už termín nepočíta ako neúspešný. Body pod minimom sa započítajú až keď opustíš políčko"]]},
  {v:"4.8.0",d:"2026-11-19",t:["Board points & scholarship guide","Body pri tabuli a sprievodca štipendiom"],
   n:[["ILG and IDM: a new row for examples solved at the board. Course credit needs at least 8 points from the tests, at most one test with 0 points and at least 1 board point. Board points are a bonus, up to 3, so you can end with up to 103 of 100. The card and the next step say how many points from tests you still need. ILG and IDM you already passed stay passed","ILG a IDM: nový riadok za príklady pri tabuli. Zápočet potrebuje aspoň 8 bodov z písomiek, najviac jednu písomku za 0 bodov a aspoň 1 bod pri tabuli. Body pri tabuli sú bonus, najviac 3, takže môžeš skončiť až so 103 zo 100. Karta aj ďalší krok ukážu, koľko bodov z písomiek ti ešte chýba. ILG a IDM, ktoré už máš urobené, zostanú urobené"],
      ["ILG and IDM: course credit shows as soon as it is safe, for example with one test left and no zero yet, since even a 0 in it would keep it. With all 5 tests written and under 8 points from them, the course credit is lost and the course turns failed","ILG a IDM: zápočet sa ukáže hneď, keď je istý, napríklad keď zostáva jedna písomka a ešte nemáš nulu, lebo aj 0 v nej by ho nechala. Keď máš napísaných všetkých 5 písomiek a z nich menej ako 8 bodov, zápočet prepadol a predmet je neúspešný"],
@@ -1819,6 +1861,7 @@ function partsOf(d){
   const extra=r.extra.map(x=>({key:x.id,n:x.n,max:x.max,val:x.val,custom:true}));
   return [...base,...extra];
 }
+let exTyping=null;
 function calc(d){
   const r=cs(d.c), parts=partsOf(d);
   const semPts=parts.reduce((a,p)=>a+(num(p.val)||0),0);
@@ -1837,10 +1880,11 @@ function calc(d){
   const open=parts.filter(p=>num(p.val)==null);
   const creditLost=hasCreditStep&&threshold!=null&&parts.length>0&&(d.zeroMax!=null?!missing&&credPts<threshold
     :!open.some(p=>!p.bonus&&!p.custom)&&semPts+open.reduce((a,p)=>a+(num(p.max)||0),0)<threshold);
-  const tries=r.exam.map(num);
+  const exMin=d.exam&&d.exam.min||0;
+  // the exam box you are typing in: a score that would fail (the "4" of a "45") counts only once you leave the box
+  const tries=r.exam.map((x,i)=>{const v=num(x);return v!=null&&exTyping===d.c+"|"+i&&!(v>=exMin&&semPts+v>=50)?null:v});
   const used=tries.filter(x=>x!=null).length;
   const lastExam=[...tries].reverse().find(x=>x!=null);
-  const exMin=d.exam&&d.exam.min||0;
   const examOk=lastExam!=null&&lastExam>=exMin;
   const total=semPts+(d.exam&&examOk?lastExam:0);
   // did the course pass on points? (decides when the "add credits" button appears)
@@ -2133,10 +2177,10 @@ function courseCard(d){
   const maxP=k.parts.reduce((a,p)=>a+(num(p.max)||0),0)+(d.exam?d.exam.max:0);
   const got=d.exam?k.total:k.semPts;
   const ticks=[k.threshold!=null&&d.zeroMax==null?k.threshold:null,(d.exam||cc)&&maxP>=50?50:null].filter(v=>v!=null&&v<maxP);
-  const bar=maxP>0&&r.status!=="planned"?`<span class="cbar" aria-hidden="true"><b style="width:${Math.min(100,got/maxP*100)}%"></b>${ticks.map(v=>`<i style="left:${v/maxP*100}%"></i>`).join("")}</span>`:"";
+  const bar=maxP>0&&r.status!=="planned"?`<span class="cbar" aria-hidden="true"><b data-tw="bar" style="width:${Math.min(100,got/maxP*100)}%"></b>${ticks.map(v=>`<i style="left:${v/maxP*100}%"></i>`).join("")}</span>`:"";
   let h=`<details class="course" data-st="${r.status}" data-vs="${vs}" id="c-${id}" ${S.open&&S.open[id]?"open":""}><summary title="${t.dragTip}">
    <span class="code">${esc(d.c)}</span><span class="cname">${esc(nm(d))}</span><span class="pill ${vs}">${t.st[vs]}</span>
-   <span class="cmeta"><span class="mono">${d.cr} ${t.cr}</span><span>${TYPE[S.lang][d.t]||d.t}</span>${kindLbl?`<span>${kindLbl}</span>`:""}${r.enroll===2?`<span style="color:var(--warn)">${t.e2}</span>`:""}${r.note&&r.note.trim()?`<span class="hasnote" title="${esc(r.note.trim())}">✎ ${t.noteLbl}</span>`:""}${k.anyPts?`<span class="mono">${fmt(k.semPts)}${d.exam?"":" / "+fmt(k.parts.reduce((a,p)=>a+(num(p.max)||0),0))} b</span>`:""}</span>${bar}${(()=>{const n=nextStep(d,k,r,vs),du=nextDue(d,k,r);return n?`<span class="next">→ ${du?`<b class="due${du.n<=3?" soon":""}">${du.name?esc(du.name)+" · ":""}${cdText(du.iso,du.m)}</b> · `:""}${esc(n)}</span>`:""})()}
+   <span class="cmeta"><span class="mono">${d.cr} ${t.cr}</span><span>${TYPE[S.lang][d.t]||d.t}</span>${kindLbl?`<span>${kindLbl}</span>`:""}${r.enroll===2?`<span style="color:var(--warn)">${t.e2}</span>`:""}${r.note&&r.note.trim()?`<span class="hasnote" title="${esc(r.note.trim())}">✎ ${t.noteLbl}</span>`:""}${k.anyPts?`<span class="mono" data-tw="pts">${fmt(k.semPts)}${d.exam?"":" / "+fmt(k.parts.reduce((a,p)=>a+(num(p.max)||0),0))} b</span>`:""}</span>${bar}${(()=>{const n=nextStep(d,k,r,vs),du=nextDue(d,k,r);return n?`<span class="next">→ ${du?`<b class="due${du.n<=3?" soon":""}">${du.name?esc(du.name)+" · ":""}${cdText(du.iso,du.m)}</b> · `:""}${esc(n)}</span>`:""})()}
   </summary><div class="cbody">`;
   if(failView)return h+failPanel(d,k,r)+`</div></details>`;
   h+=`<div class="row strow">
@@ -2151,7 +2195,7 @@ function courseCard(d){
     for(const p of k.parts){
       h+=`<tr><td><div class="pnm"><span>${esc(p.n)}${p.min?` <span class="minnote">${t.min} ${p.min}</span>`:""}</span>${S.noDates||!(num(p.val)==null||(r.due||{})[p.key])?"":dtField("du|"+id+"|"+p.key,p.n,lock)}</div></td><td class="n"><input type="text" inputmode="decimal" id="v-${id}-${p.key}" data-f="pt" data-c="${id}" data-k="${p.key}" value="${esc(p.val)}"${dis} aria-label="${esc(p.n)}"> / <input type="text" inputmode="decimal" id="m-${id}-${p.key}" data-f="max" data-c="${id}" data-k="${p.key}" value="${esc(p.max)}"${dis} aria-label="${t.max}" style="width:44px;background:transparent;border-color:transparent"></td><td>${p.custom?`<button class="x" type="button" data-del="${id}" data-k="${p.key}" aria-label="×"${dis}>×</button>`:""}</td></tr>`;
     }
-    if(k.parts.length) h+=`<tr class="sum"><td>${t.sem_total}</td><td class="n mono" style="color:var(--ink)">${fmt(k.semPts)} / ${fmt(k.parts.reduce((a,p)=>a+(num(p.max)||0),0))}</td><td></td></tr>`;
+    if(k.parts.length) h+=`<tr class="sum"><td>${t.sem_total}</td><td class="n mono" data-tw="sem" style="color:var(--ink)">${fmt(k.semPts)} / ${fmt(k.parts.reduce((a,p)=>a+(num(p.max)||0),0))}</td><td></td></tr>`;
     h+=`</tbody></table></div>`;
   }
   if(!lock&&(k.parts.length||d.exam))h+=`<button class="linkbtn isbtn" type="button" data-isimp="${id}">${SVG_PASTE}${t.isBtn}</button>`;
@@ -2190,13 +2234,13 @@ function courseCard(d){
       const g=grade(k.total);
       const okAll=k.examOk&&k.total>=50;
       if(!k.examOk) h+=`<div class="verdict bad">${t.examBelowMin(k.exMin)}</div>`;
-      h+=`<div class="totline"><span>${t.totalLbl}: <b class="mono">${fmt(k.total)}</b> / 100</span><span>${t.gradeLbl} <span class="grade" style="color:var(--g-${okAll?g:"F"})">${okAll?g:"F"}</span></span></div>`;
+      h+=`<div class="totline"><span>${t.totalLbl}: <b class="mono" data-tw="tot">${fmt(k.total)}</b> / 100</span><span>${t.gradeLbl} <span class="grade" data-tw="grade" style="color:var(--g-${okAll?g:"F"})">${okAll?g:"F"}</span></span></div>`;
       if(!okAll) h+= k.used>=3?`<div class="verdict bad">${r.enroll===2?t.noTriesLeft2:t.noTriesLeft1}</div>`:`<div class="verdict warn">${k.used===2?t.lastTry+" ":""}${t.needExam(fmt(Math.min(need,d.exam.max)),k.exMin)}</div>`;
     }
     if(!lock&&r.status!=="passed"&&!(k.lastExam!=null&&k.examOk&&k.total>=50))h+=whatIf(d,k);
   } else if(cc && k.anyPts){
     const g=grade(k.semPts);
-    h+=`<div class="totline"><span>${t.totalLbl}: <b class="mono">${fmt(k.semPts)}</b> / 100</span><span>${t.gradeLbl} <span class="grade" style="color:var(--g-${g})">${g}</span></span></div>`;
+    h+=`<div class="totline"><span>${t.totalLbl}: <b class="mono" data-tw="tot">${fmt(k.semPts)}</b> / 100</span><span>${t.gradeLbl} <span class="grade" data-tw="grade" style="color:var(--g-${g})">${g}</span></span></div>`;
   }
   h+=`<label class="notef"><span>${t.noteLbl}</span><textarea id="nt-${id}" data-note="${id}" rows="2" placeholder="${t.notePh}">${esc(r.note||"")}</textarea></label><p class="notelinks" id="nl-${id}" aria-label="${t.noteLinks}">${noteLinks(r.note)}</p>`;
   h+=`<div class="row" style="justify-content:space-between">`;
@@ -2633,7 +2677,7 @@ function render(){
   document.getElementById("sems").innerHTML=h;
   alignRows();syncPulses();requestAnimationFrame(syncPulses);
   renderHistory();
-  document.getElementById("foot-txt").innerHTML=`<h3>${t.gradesH}</h3><div class="grades">${gradeChips()}</div><p class="madeby">Made by Filipko &amp; Claude</p>${userCount?`<p class="users" id="users">${t.usersL(userCount)}</p>`:""}<p class="appver mono" title="${t.verTip}">${t.verLbl(APP_VER,new Date(APP_DATE+"T12:00:00").toLocaleDateString(S.lang==="sk"?"sk-SK":"en-GB",{day:"numeric",month:"short",year:"numeric"}))}</p>`;
+  document.getElementById("foot-txt").innerHTML=`<h3>${t.gradesH}</h3><div class="grades">${gradeChips()}</div><p class="madeby">Made by Filipko &amp; Claude</p>${userCount?`<p class="users" id="users">${t.usersL(userCount)}</p>`:""}<p class="appver mono" title="${t.verTip}">${t.verLbl(APP_VER,new Date(APP_DATE+"T12:00:00").toLocaleDateString(S.lang==="sk"?"sk-SK":"en-GB",{day:"numeric",month:"short",year:"numeric"}))}</p><a class="footrep" href="https://github.com/HorseyBallz/fit-hulko/issues/new" target="_blank" rel="noopener" title="${t.repDesc}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t.repT}</a>`;
   animateChanges();
 }
 
@@ -2723,18 +2767,26 @@ function swap(from,to,after){
   };
   out.onfinish=finish;setTimeout(finish,320);
 }
+// start over: the old study blurs away and the fresh one comes in, the same look as opening the tracker
+function freshFade(fn){
+  const a=document.getElementById("app");
+  if(noMotion()||a.hidden){fn();return}
+  a.animate([{opacity:1,transform:"none",filter:"blur(0)"},{opacity:0,transform:"scale(.97)",filter:"blur(6px)"}],{duration:300,easing:"ease-in",fill:"forwards"}).onfinish=e=>{
+    fn();scrollTo({top:0,behavior:"instant"});e.target.cancel();
+    a.animate([{opacity:0,transform:"scale(1.03)",filter:"blur(6px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"});snapSoon()};
+}
 function unlock(){
   try{localStorage.setItem(GATE,"1")}catch(e){}
   lastAct=Date.now();
   const i=document.getElementById("g-input");i.blur();
   swap("gate","app",()=>setTimeout(takeCode,250));
 }
-function lockAgain(){
+function lockAgain(then){
   exitEdit(true);leaveLogNow();
   try{localStorage.removeItem(GATE)}catch(e){}
   const i=document.getElementById("g-input");gSet(0);i.classList.remove("nope");
   // Exit button and auto-exit share one look: the tracker shrinks into the secret box
-  hideMark();renderGate();morphToGate(()=>{i.focus();spinMark(document.querySelector(".gbrand .hlogo"))});
+  hideMark();renderGate();morphToGate(()=>{then&&then();i.focus();spinMark(document.querySelector(".gbrand .hlogo"))});
 }
 /* ---------- Auto-exit after 15 minutes without activity ---------- */
 const IDLE=15*60*1000,LAST="fit-last-active";
@@ -2914,7 +2966,7 @@ function renderSettings(){
   const dt=document.getElementById("dt-sw");dt.setAttribute("aria-checked",String(!S.noDates));dt.setAttribute("aria-label",t.dtT);
   const pc=document.getElementById("pc-sw");pc.setAttribute("aria-checked",String(!!S.preciseCd));pc.setAttribute("aria-label",t.pcT);
   document.getElementById("tt-desc").textContent=ttDesc();document.getElementById("tt-del").hidden=!S.tt;
-  box.querySelectorAll("[data-layp]").forEach(b=>b.textContent=t.layP[b.dataset.layp]);box.querySelector('[data-key="layp"]').setAttribute("aria-label",t.layPre);presetSync();
+  presetSync();
   renderInstall();syncRow();
   document.getElementById("set-close").setAttribute("aria-label",t.close);
   const g=document.getElementById("set-btn");g.setAttribute("aria-label",t.settings);g.title=t.settings;
@@ -2990,7 +3042,7 @@ function openReset(step){
   m.addEventListener("click",e=>{if(e.target===m)closeModal(true)});
   m.querySelector("#m-cancel").onclick=()=>closeModal(true);
   const all=()=>{const c=m.querySelector("#m-all");return !!(c&&c.checked)};
-  m.querySelector("#m-yes").onclick=()=>step==="over"?resetStudy(false,all()):step==="overexit"?(resetStudy(true,all()),lockAgain()):step==="exit"?(closeModal(),lockAgain()):step==="restore"?restoreBackup():step===1?openReset(2):all()?resetStudy(false,true):resetAll();
+  m.querySelector("#m-yes").onclick=()=>step==="over"?(closeModal(),freshFade(()=>resetStudy(false,all()))):step==="overexit"?(()=>{const a=all();closeModal();lockAgain(()=>resetStudy(true,a))})():step==="exit"?(closeModal(),lockAgain()):step==="restore"?restoreBackup():step===1?openReset(2):all()?resetStudy(false,true):resetAll();
   document.addEventListener("keydown",modalKey);
   m.querySelector("#m-cancel").focus();spinMark(m.querySelector(".tri"));
 }
@@ -3652,6 +3704,8 @@ const presetOff=p=>{const off={};WINS.forEach(w=>{if(!WIN_FIXED.includes(w))off[
 // someone new (or after a full reset) starts on Standard; a saved layout is never changed for them
 const stdLayout=()=>({order:WINS.slice(),off:presetOff("std")});
 function setPreset(p){
+  // in edit mode every window that changes folds or unfolds the way its own switch does
+  if(editing){const want=presetOff(p);Object.keys(want).filter(id=>want[id]!==!!lay().off[id]).forEach(id=>toggleWin(id,document.querySelector(`[data-wsw="${id}"]`)));presetSync();return}
   S.layout={order:lay().order,off:presetOff(p)};changed();presetSync();applyLayoutAnim();
 }
 // outside edit mode a window that was switched off fades and folds to nothing (its gap closing too) before it really
@@ -3699,6 +3753,7 @@ function drawBars(){
   WINS.forEach(id=>winEl(id).insertAdjacentHTML("afterbegin",winBar(id)));
   const t=L();document.getElementById("ed-title").textContent=t.layBarT;document.getElementById("ed-hint").textContent=t.layBarHint;
   document.getElementById("ed-reset").textContent=t.layReset;document.getElementById("ed-done").textContent=t.layDone;
+  document.querySelectorAll("#edbar [data-layp]").forEach(b=>b.textContent=t.layP[b.dataset.layp]);document.querySelector('#edbar [data-key="layp"]').setAttribute("aria-label",t.layPre);presetSync();
 }
 // entering: the toolbar drops in from the top and the windows settle into their previews one after another;
 // leaving: the toolbar lifts away, the windows dip, then grow back to full size in the same rolling order
@@ -3824,9 +3879,9 @@ function renderLog(anim){
   const m=document.getElementById("logmain"),cn=codeOf(e),kd=kind(e);
   const cnt=key=>(e[key]||[]).length,sum=t.logMajSub(cnt("n")+cnt("i")+cnt("f"),cnt("n"),cnt("i"),cnt("f"));
   m.classList.toggle("major",kd==="major");m.classList.toggle("sub",kd==="sub");
-  const head=kd==="major"?`<p class="logmajor">${cn?`<em>${t.logFam(parseInt(e.v,10))}</em>`:""}<span>${cn?cn.n:t.logMajor}</span>${e.v==="4.0"?`<small>${sum}</small>`:""}</p>${cn?`<p class="logwhy">${esc(cn.why[k])}</p>`:""}`
+  const head=kd==="major"?`<p class="logmajor">${cn?`<em>${t.logFam(parseInt(e.v,10))}</em>`:""}<span>${cn?cn.n:t.logMajor}</span>${e.v==="4.0.0"?`<small>${sum}</small>`:""}</p>${cn?`<p class="logwhy">${esc(cn.why[k])}</p>`:""}`
     :kd==="sub"?`<p class="logmajor sub"><span>${cn.n}</span><small>${t.logUpd(e.v)}</small></p>`:"";
-  m.innerHTML=`${head}<p class="logkicker mono">${logDate(e.d)}</p><h2 class="logtitle"><span class="mono">${e.v}</span> ${esc(e.t[k])}</h2>${sec("n","n")}${sec("i","i")}${sec("f","f")}`;
+  m.innerHTML=`${head}<p class="logkicker mono">${logDate(e.d)}</p><h2 class="logtitle"><span class="mono">${e.v}</span> ${esc(e.t[k])}</h2>${sec("n","n")}${sec("i","i")}${sec("f","f")}${e.link?`<p style="margin:0"><a class="btn plain" href="${e.link[0]}" target="_blank" rel="noopener" title="${esc(e.link[1][k])}" aria-label="${esc(e.link[1][k])}"><span class="betalogo">${HMARK()}<b>Hulko</b><i>BETA</i></span></a></p>`:""}`;
   if(anim&&!noMotion())m.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"});
 }
 function openLog(){
@@ -4279,8 +4334,22 @@ function refreshCard(c){
   if(!old||!d||cs(c).taken!==cur())return rerender();
   keepFocus(()=>{
     S.open=S.open||{};if(old.open)S.open[c]=1;
-    const tmp=document.createElement("div");tmp.innerHTML=courseCard(d);old.replaceWith(tmp.firstElementChild);
+    const was=noMotion()?null:twSnap(old),tmp=document.createElement("div");tmp.innerHTML=courseCard(d);const nu=tmp.firstElementChild;old.replaceWith(nu);if(was)twPlay(nu,was);
     checkMilestones();renderSummary();renderUpNext();renderDates();renderSide();queueMicrotask(syncSegs);alignRows();animateChanges();syncPulses();requestAnimationFrame(syncPulses);
+  });
+}
+// typing points: the totals count to their new value, the bar slides and a new grade pops in, instead of jumping
+const twSnap=el=>[...el.querySelectorAll("[data-tw]")].reduce((o,x)=>(o[x.dataset.tw]=x.dataset.tw==="bar"?x.style.width:x.textContent,o),{});
+function twPlay(el,was){
+  el.querySelectorAll("[data-tw]").forEach(x=>{const k=x.dataset.tw,a=was[k];if(a==null)return;
+    if(k==="bar"){if(a!==x.style.width)x.animate([{width:a},{width:x.style.width}],{duration:450,easing:"cubic-bezier(.2,.8,.2,1)"});return}
+    if(k==="grade"){if(a!==x.textContent)x.animate([{transform:"scale(1.6)",opacity:0},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(.2,.9,.3,1.2)"});return}
+    const re=/\d+(?:\.\d+)?/,txt=x.textContent,m0=a.match(re),m1=txt.match(re);if(!m0||!m1)return;
+    const v0=+m0[0],v1=+m1[0],int=v0%1===0&&v1%1===0;if(v0===v1)return;
+    const t0=performance.now(),step=now=>{const p=Math.min(1,(now-t0)/400),v=v0+(v1-v0)*(1-(1-p)**3);
+      x.textContent=p<1?txt.replace(re,int?Math.round(v):fmt(v)):txt;if(p<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+    x.animate([{color:v1>v0?"var(--ok)":"var(--bad)"},{}],{duration:700,easing:"ease-out"});
   });
 }
 document.addEventListener("input",e=>{
@@ -4288,7 +4357,7 @@ document.addEventListener("input",e=>{
   const r=c?cs(c):null;
   if(f==="pt")r.pts[el.dataset.k]=el.value;
   else if(f==="max"){if(el.dataset.k.startsWith("p"))r.maxOv[el.dataset.k]=num(el.value);else{const x=r.extra.find(x=>x.id===el.dataset.k);if(x)x.max=num(el.value)}}
-  else if(f==="exam")r.exam[+el.dataset.k]=el.value;
+  else if(f==="exam"){r.exam[+el.dataset.k]=el.value;exTyping=c+"|"+el.dataset.k}
   else if(f==="credit")r.credit=num(el.value);
   // a date is stored as you pick or type it; the card redraws on "change" (below), so typing day / month / year is not interrupted
   else return;
@@ -4302,7 +4371,11 @@ document.addEventListener("focusout",e=>{
   const el=e.target,c=el.dataset&&el.dataset.c;
   if(refreshing||!c||!["pt","max","exam","credit"].includes(el.dataset.f))return;
   const pre=PRE[el.id];delete PRE[el.id];
-  setTimeout(()=>{const before=cs(c).status;preNow=pre;autoStatus(c);preNow=null;if(cs(c).status!==before){logIt({c,f:"status",a:before,b:cs(c).status,auto:1});refreshCard(c);renderHistory();changed()}},0);
+  const ex=el.dataset.f==="exam"&&exTyping===c+"|"+el.dataset.k;if(ex)exTyping=null;
+  setTimeout(()=>{const before=cs(c).status;preNow=pre;autoStatus(c);preNow=null;if(ex&&cs(c).status===before){
+    // the redraw keeps focus by id only; Tab may have gone to a button without one, so find it again by its place in the card
+    const card=document.getElementById("c-"+c),a=document.activeElement,F="a,button,input,select,textarea,[tabindex]",at=card&&!a.id&&card.contains(a)?[...card.querySelectorAll(F)].indexOf(a):-1;
+    refreshCard(c);changed();const n=at<0?null:document.getElementById("c-"+c).querySelectorAll(F)[at];if(n)n.focus({preventScroll:true})}else if(cs(c).status!==before){logIt({c,f:"status",a:before,b:cs(c).status,auto:1});refreshCard(c);renderHistory();changed()}},0);
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&["pt","max","exam","credit"].includes(e.target.dataset.f))e.target.blur()});
 document.addEventListener("change",e=>{
@@ -4324,6 +4397,17 @@ if(document.fonts)document.fonts.ready.then(alignRows);
 {let q=false;const stick=()=>{q=false;const p=document.getElementById("picker");if(!p||!p.offsetParent)return;
   p.classList.toggle("stuck",scrollY>0&&p.getBoundingClientRect().top<=parseFloat(getComputedStyle(p).top)+.5)};
   addEventListener("scroll",()=>{if(!q){q=true;requestAnimationFrame(stick)}},{passive:true});addEventListener("resize",stick)}
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("setfold")&&e.target.open)syncSegs()},true);
+// a settings fold slides open and shut (its height grows and shrinks) instead of jumping
+document.addEventListener("click",e=>{
+  const sm=e.target.closest(".setfold>summary");if(!sm||noMotion())return;
+  const d=sm.parentNode;e.preventDefault();if(d.dataset.anim)return;
+  const h0=d.offsetHeight,closing=d.open;if(!closing)d.open=true;
+  const h1=closing?sm.offsetHeight+d.offsetHeight-d.clientHeight:d.offsetHeight;
+  d.dataset.anim=1;d.style.overflow="hidden";d.classList.toggle("shut",closing);
+  const a=d.animate([{height:h0+"px"},{height:h1+"px"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});
+  a.onfinish=a.oncancel=()=>{if(closing)d.open=false;d.style.overflow="";d.classList.remove("shut");delete d.dataset.anim};
+});
 document.addEventListener("toggle",e=>{
   const d=e.target;if(!d.classList||!d.classList.contains("course"))return;
   S.open=S.open||{};const k=d.id.slice(2);if(d.open)S.open[k]=1;else delete S.open[k];localSave();
