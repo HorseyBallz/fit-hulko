@@ -1,10 +1,23 @@
-# Hulko
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" alt="Hulko" width="360">
+  </picture>
+</p>
 
 **[🇸🇰 Slovenská verzia nižšie](#slovensky)**
 
 **Hulko** is a study index for **Bachelor in Information Technology (BIT)** students at the Faculty of Information Technology, Brno University of Technology (FIT VUT / BUT). Enter your points and it works out credits, grades and what you still need.
 
 ### ▶ Open it: **[fit.hulko.xyz](https://fit.hulko.xyz)**
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+    <img src="docs/screenshot-light.png" alt="Hulko on a computer: the 1st-year winter courses with their points, statuses and what each exam still needs" width="640">
+  </picture>
+  <img src="docs/screenshot-phone.png" alt="Hulko on a phone" width="170">
+</p>
 
 On a phone you can add it to your home screen: it then opens like an app and works offline.
 
@@ -53,6 +66,7 @@ Opening `index.html` straight from disk does not work, because the page loads on
 | `fonts/` | Figtree, self-hosted |
 | `functions/` | Cloudflare Pages Functions: the encrypted cloud sync API |
 | `img/` | Faculty logos, app icons and favicons |
+| `docs/` | The logo and screenshots in this README (not part of the site) |
 | `sw.js`, `manifest.webmanifest` | Offline support and the home-screen app |
 | `import.html`, `export.html` | Moving saved data from hulko.xyz to fit.hulko.xyz |
 | `_headers`, `_routes.json` | Cloudflare Pages security headers and routing |
