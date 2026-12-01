@@ -948,8 +948,8 @@ function alignRows(){
 // the logo comes in sizes made for the screen's pixel density (68px tall on a wide screen): the browser shrinking the
 // big original 9× on a PC screen left the thin letters soft; 3x and up (phones) still get the original
 function setLogo(img){
-  const k=S.lang==="en"?"en":"cz",set=`logo-${k}-1.webp 1x, logo-${k}-15.webp 1.5x, logo-${k}-2.webp 2x, logo-${k}.webp 3x`;
-  if(img.getAttribute("srcset")!==set){img.srcset=set;img.src=`logo-${k}.webp`}
+  const k=S.lang==="en"?"en":"cz",set=`img/logo-${k}-1.webp 1x, img/logo-${k}-15.webp 1.5x, img/logo-${k}-2.webp 2x, img/logo-${k}.webp 3x`;
+  if(img.getAttribute("srcset")!==set){img.srcset=set;img.src=`img/logo-${k}.webp`}
 }
 // a centred page can leave the logo half a pixel off the screen's grid, and some browsers (Firefox, Zen) then smear
 // it over two pixels; it is nudged onto whole pixels. A measure taken while something around the logo moves (the

@@ -41,7 +41,7 @@ cd fit-hulko
 python3 -m http.server 8000
 ```
 
-Opening `index.html` straight from disk does not work, because the page loads its scripts from `/js/`. Cloud sync needs the hosted site; everything else works locally.
+Opening `index.html` straight from disk does not work, because the page loads one script from `/js/`, a path that only works from a server. Cloud sync needs the hosted site; everything else works locally.
 
 ## Project layout
 
@@ -52,7 +52,8 @@ Opening `index.html` straight from disk does not work, because the page loads it
 | `css/` | `tokens.css` (colours, sizes), `app.css`, `look.css`, `fun.css` |
 | `fonts/` | Figtree, self-hosted |
 | `functions/` | Cloudflare Pages Functions: the encrypted cloud sync API |
-| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Offline support and the home-screen app |
+| `img/` | Faculty logos, app icons and favicons |
+| `sw.js`, `manifest.webmanifest` | Offline support and the home-screen app |
 | `import.html`, `export.html` | Moving saved data from hulko.xyz to fit.hulko.xyz |
 | `_headers`, `_routes.json` | Cloudflare Pages security headers and routing |
 
@@ -72,7 +73,7 @@ Made by Filipko & Claude ❤️. Rules are based on the BUT Study and Examinatio
 
 ## License
 
-The code is open source under the [MIT License](LICENSE). The faculty logo files (`logo-*.webp`) belong to Brno University of Technology / FIT and are not covered by it.
+The code is open source under the [MIT License](LICENSE). The faculty logo files (`img/logo-*.webp`) belong to Brno University of Technology / FIT and are not covered by it.
 
 ---
 
@@ -137,4 +138,4 @@ Made by Filipko & Claude ❤️. Pravidlá vychádzajú zo Studijního a zkušeb
 
 ## Licencia
 
-Kód je open source pod [licenciou MIT](LICENSE). Súbory s logom fakulty (`logo-*.webp`) patria VUT v Brne / FIT a licencia sa na ne nevzťahuje.
+Kód je open source pod [licenciou MIT](LICENSE). Súbory s logom fakulty (`img/logo-*.webp`) patria VUT v Brne / FIT a licencia sa na ne nevzťahuje.
