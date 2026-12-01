@@ -6,8 +6,6 @@
 
 ### ▶ Open it: **[fit.hulko.xyz](https://fit.hulko.xyz)**
 
-The hosted site is paused for now. Until it is back, [run it yourself](#run-it-yourself).
-
 On a phone you can add it to your home screen: it then opens like an app and works offline.
 
 > Unofficial student tool. It is not made or run by VUT or FIT. Always check the official rules and your course pages.
@@ -35,7 +33,30 @@ Your points stay **in your own browser** on your device and are never sent anywh
 
 ## Run it yourself
 
-It's a single file. Download `index.html` (and the two logo images next to it) and open it in a browser. No build step and no server are needed.
+No build step. Clone the repo and serve the folder with any static server, then open http://localhost:8000:
+
+```sh
+git clone https://github.com/HorseyBallz/fit-hulko.git
+cd fit-hulko
+python3 -m http.server 8000
+```
+
+Opening `index.html` straight from disk does not work, because the page loads its scripts from `/js/`. Cloud sync needs the hosted site; everything else works locally.
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| `index.html` | The tracker page |
+| `js/` | App code, one file per area: `app.js` (state), `settings.js`, `features.js`, `strings*.js` (texts), `changelog*.js` (version history) |
+| `css/` | `tokens.css` (colours, sizes), `app.css`, `look.css`, `fun.css` |
+| `fonts/` | Figtree, self-hosted |
+| `functions/` | Cloudflare Pages Functions: the encrypted cloud sync API |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Offline support and the home-screen app |
+| `import.html`, `export.html` | Moving saved data from hulko.xyz to fit.hulko.xyz |
+| `_headers`, `_routes.json` | Cloudflare Pages security headers and routing |
+
+The site is hosted on Cloudflare Pages.
 
 ## Found a mistake?
 
@@ -62,8 +83,6 @@ The code is open source under the [MIT License](LICENSE). The faculty logo files
 **Hulko** je študijný index pre študentov **bakalárskeho programu Informačné technológie (BIT)** na Fakulte informačních technologií VUT v Brne. Zadáš body a on spočíta kredity, známky a čo ti ešte chýba.
 
 ### ▶ Otvoriť: **[fit.hulko.xyz](https://fit.hulko.xyz)**
-
-Stránka je teraz pozastavená. Kým sa vráti, [spusti si ho sám](#spustenie-u-seba).
 
 Na mobile si ho môžeš pridať na plochu: potom sa otvára ako aplikácia a funguje aj offline.
 
@@ -92,7 +111,17 @@ Tvoje body ostávajú **v tvojom prehliadači** na tvojom zariadení a nikam sa 
 
 ## Spustenie u seba
 
-Je to jeden súbor. Stiahni `index.html` (a dva obrázky loga vedľa neho) a otvor ho v prehliadači. Netreba nič zostavovať ani žiadny server.
+Netreba nič zostavovať. Naklonuj repozitár, spusti v priečinku ľubovoľný statický server a otvor http://localhost:8000:
+
+```sh
+git clone https://github.com/HorseyBallz/fit-hulko.git
+cd fit-hulko
+python3 -m http.server 8000
+```
+
+Otvoriť `index.html` priamo z disku nefunguje, lebo stránka načítava skripty z `/js/`. Synchronizácia v cloude potrebuje hostovanú stránku, všetko ostatné funguje aj lokálne.
+
+Popis priečinkov je v [anglickej časti](#project-layout).
 
 ## Našiel si chybu?
 
