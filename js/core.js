@@ -25,12 +25,13 @@ const SLOTS=["1W","1S","2W","2S","3W","3S","4W","4S"];
 // Czech part names come from the Slovak ones here, so every P() call stays as it is
 const CS_PART={"Cvičenia (4 × 3 b)":"Cvičení (4 × 3 b)","Domáca úloha (ER diagram)":"Domácí úloha (ER diagram)","Domáce úlohy + laboratóriá":"Domácí úlohy + laboratoře","Kontrolné písomky":"Kontrolní písemky",
   "Laboratóriá (6 × 3 b)":"Laboratoře (6 × 3 b)","Laboratóriá":"Laboratoře","Písomky na cvičeniach (6 × 2)":"Písemky na cvičeních (6 × 2)","Písomky":"Písemky","Počítačové cvičenia":"Počítačová cvičení",
-  "Polsemestrálna písomka":"Půlsemestrální písemka","Príklady pri tabuli (bonus)":"Příklady u tabule (bonus)","Príklady pri tabuli":"Příklady u tabule","Projekt (4 časti)":"Projekt (4 části)","Projekt + obhajoba":"Projekt + obhajoba","Semestrálny projekt":"Semestrální projekt",
+  "Polsemestrálna písomka":"Půlsemestrální písemka","Príklady pri tabuli (bonus)":"Příklady u tabule (bonus)","Príklady pri tabuli":"Příklady u tabule","Príklad pri tabuli":"Příklad u tabule","Projekt (4 časti)":"Projekt (4 části)","Projekt + obhajoba":"Projekt + obhajoba","Semestrálny projekt":"Semestrální projekt",
   "Testy na počítačových cvičeniach":"Testy na počítačových cvičeních","Tímový projekt (prekladač)":"Týmový projekt (překladač)","Tímový projekt + obhajoba":"Týmový projekt + obhajoba","Zápočtová písomka":"Zápočtová písemka","Záverečný test":"Závěrečný test"};
 const P=(en,sk,max,min)=>({en,sk,cs:CS_PART[sk]||sk.replace(/^Písomka /,"Písemka "),max,min});
 const EX=(max,min)=>({max,min});
-// examples solved at the board: points on top of the 100 (up to 103 in all); with a minimum (ISM) the row is required, so no "(bonus)"
-const BOARD=min=>{const b=min?"":" (bonus)";return {...P("Examples at the board"+b,"Príklady pri tabuli"+b,3,min),bonus:1}};
+// examples solved at the board: ISM needs 1 board point (of 3) for course credit; ILG, IDM need one example done but give
+// no points for it, so their row is a tick box that course credit needs ticked
+const BOARD=min=>min?{...P("Examples at the board","Príklady pri tabuli",3,min),bonus:1}:{...P("Example at the board","Príklad pri tabuli",0,1),bonus:1,check:1};
 const COURSES=[
  // 1st year, winter
  {c:"IDM",id:302514,en:"Discrete Mathematics",sk:"Diskrétna matematika",cr:4,t:"Cr+Ex",k:"C",s:"1W",zeroMax:1,credit:8,parts:[...[1,2,3,4,5].map(i=>P("Test "+i,"Písomka "+i,4)),BOARD()],exam:EX(80)},

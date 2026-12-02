@@ -131,7 +131,7 @@ function avgOf(list){let s=0,c=0;for(const d of list){const g=gradeOf(d);if(g){s
 const avgFmt=v=>{const x=avgCut(v).toFixed(2);return S.lang==="en"?x:x.replace(".",",")};
 function partsOf(d){
   const r=cs(d.c);
-  const base=(d.parts||[]).map((p,i)=>({key:"p"+i,n:nm(p),max:r.maxOv["p"+i]!=null?r.maxOv["p"+i]:p.max,min:p.min,bonus:p.bonus,val:r.pts["p"+i]}));
+  const base=(d.parts||[]).map((p,i)=>({key:"p"+i,n:nm(p),max:r.maxOv["p"+i]!=null?r.maxOv["p"+i]:p.max,min:p.min,bonus:p.bonus,check:p.check,val:p.check?null:r.pts["p"+i],done:p.check&&num(r.pts["p"+i])>0}));
   const extra=r.extra.map(x=>({key:x.id,n:x.n,max:x.max,val:x.val,custom:true}));
   return [...base,...extra];
 }
@@ -141,7 +141,7 @@ function calc(d){
   const semPts=parts.reduce((a,p)=>a+(num(p.val)||0),0);
   const anyPts=parts.some(p=>num(p.val)!=null);
   const threshold=d.credit!=null?d.credit:(r.credit!=null?r.credit:null);
-  const partFails=parts.filter(p=>p.min&& (num(p.val)||0)<p.min);
+  const partFails=parts.filter(p=>p.check?!p.done:p.min&&(num(p.val)||0)<p.min);
   const hasCreditStep=d.t==="Cr+Ex"||d.t==="Cr";
   let creditOk=hasCreditStep && (threshold==null?partFails.length===0&&!d.creditUnknown:semPts>=threshold&&partFails.length===0);
   // zeroMax (ILG, IDM): course credit needs the threshold from the tests alone (bonus rows are no tests), at most N tests
@@ -169,7 +169,9 @@ function calc(d){
   // one box per exam term: X = failed attempt, ✓ = passed
   const marks=tries.map(x=>x==null?"":(x>=exMin&&semPts+x>=50?"ok":"x"));
   const fails=marks.filter(m=>m==="x").length;
-  return {r,parts,semPts,credPts,anyPts,threshold,partFails,creditOk,creditLost,tries,used,lastExam,exMin,examOk,total,zeros,missing,passedPts,marks,fails};
+    // the last allowed zero puts the course at risk only while a test is still to be written
+  const zeroRisk=d.zeroMax!=null&&zeros>0&&(zeros>d.zeroMax||zeros===d.zeroMax&&missing>0);
+  return {r,parts,semPts,zeroRisk,credPts,anyPts,threshold,partFails,creditOk,creditLost,tries,used,lastExam,exMin,examOk,total,zeros,missing,passedPts,marks,fails};
 }
 function stats(){
   const list=allCourses();let passed=0,prog=0,comp=0,elec=0;
@@ -285,27 +287,27 @@ function confetti(ps,g,damp,life){
     if(el<life)requestAnimationFrame(frame);else end()})(t0);
   setTimeout(end,life+200);
 }
-/* ---------- Game over: the third failed course ---------- */
-// when the count of failed courses reaches 3 while you use the tracker (not on load), the reaper's scythe cuts the page
+/* ---------- Game over: a failed course past the retake limits (fails()) ---------- */
+// when the study ends while you use the tracker (not on load), the reaper's scythe cuts the page
 // in two, the halves fall away and the game-over screen stays behind; you can undo the change that caused it
-let nfPrev=null,goBusy=false;
-function checkGameOver(nf){
-  const was=nfPrev;nfPrev=nf;
-  if(was==null||was>=3||nf<3||goBusy)return;
+let overPrev=null,goBusy=false;
+function checkGameOver(over){
+  const was=overPrev;overPrev=over;
+  if(was==null||was||!over||goBusy)return;
   // the failed card shows its ✕ first, then the cut comes
   // (still true by then? an undo or a fresh start in the meantime cancels it)
-  goBusy=true;setTimeout(()=>{if(failList().length>=3)gameOver(lastFailed());else goBusy=false},funFx()?1900:900);
+  goBusy=true;setTimeout(()=>{if(fails().over)gameOver(lastFailed());else goBusy=false},funFx()?1900:900);
 }
 // while the study is over the tracker is a look back: a red band says so and offers undo or a fresh start
-function renderGoBand(nf){
-  const b=document.getElementById("goband"),t=L(),c=nf>=3?lastFailed():null;b.hidden=nf<3;
-  b.innerHTML=nf<3?"":`<span><b>${fun()?t.goT:t.goTOff}</b> · ${t.goBand}</span><span class="bkbtns">${c?`<button type="button" class="btn plain" id="go-band-undo">${t.goUndo(esc(c))}</button>`:""}<button type="button" class="btn" id="go-band-over">${t.goReset}</button></span>`;
+function renderGoBand(over){
+  const b=document.getElementById("goband"),t=L(),c=over?lastFailed():null;b.hidden=!over;
+  b.innerHTML=!over?"":`<span><b>${fun()?t.goT:t.goTOff}</b> · ${t.goBand(t.overWhy(...over))}</span><span class="bkbtns">${c?`<button type="button" class="btn plain" id="go-band-undo">${t.goUndo(esc(c))}</button>`:""}<button type="button" class="btn" id="go-band-over">${t.goReset}</button></span>`;
 }
 function lastFailed(){const e=(S.log||[]).slice().reverse().find(x=>x.f==="status"&&x.b==="failed");return e&&cs(e.c).status==="failed"?e.c:null}
 function gameOver(c){
   const t=L(),app=document.getElementById("app");
   const scr=document.createElement("div");scr.className="gameover";scr.setAttribute("role","alertdialog");scr.setAttribute("aria-modal","true");scr.setAttribute("aria-labelledby","go-t");
-  scr.innerHTML=`<div class="gobox"><div class="goreap" aria-hidden="true">${SVG_REAPER}</div><h2 id="go-t">${fun()?t.goT:t.goTOff}</h2><p>${t.goBody}</p>
+  scr.innerHTML=`<div class="gobox"><div class="goreap" aria-hidden="true">${SVG_REAPER}</div><h2 id="go-t">${fun()?t.goT:t.goTOff}</h2><p>${t.goBody(t.overWhy(...(fails().over||["total"])))}</p>
     <div class="goacts">${c?`<button type="button" class="btn" id="go-undo">${t.goUndo(esc(c))}</button>`:""}<button type="button" class="btn plain" id="go-stay">${t.goStay}</button></div>
     <button type="button" class="linkbtn" id="go-reset">${t.goReset}</button></div>`;
   document.body.append(scr);
@@ -335,13 +337,22 @@ function gameOver(c){
   setTimeout(show,700);
   setTimeout(()=>{top.remove();bot.remove();slash.remove()},1600);
 }
-// failed-course counter: every failed course (now or before a retake) adds one ✕; a failed optional (E) course
-// does not, since the BUT rules (čl. 10 odst. 2) only make compulsory courses be retaken
-function failList(){
+// failed-course counter: every failed course (now or before a retake) adds one ✕, in the year it failed; a failed
+// optional (E) course does not, since the BUT rules (čl. 10 odst. 2) only make compulsory courses be retaken
+function fails(){
   const t=L(),fl=[];allCourses().forEach(d=>{if(d.k==="E")return;const r=cs(d.c);
-    if(r.enroll===2)fl.push(t.tipRetake(d.c));
-    if(r.status!=="passed"&&(r.status==="failed"||(d.exam&&!r.keep&&calc(d).fails>=3)))fl.push(t.tipFailC(d.c))});
-  return fl;
+    if(r.enroll===2)fl.push({tip:t.tipRetake(d.c),y:((r.prev&&r.prev.taken)||SLOTS[SLOTS.indexOf(r.taken)-2]||r.taken)[0]});
+    if(r.status!=="passed"&&(r.status==="failed"||(d.exam&&!r.keep&&calc(d).fails>=3)))fl.push({tip:t.tipFailC(d.c),y:r.taken[0],again:r.enroll===2})});
+  return failRule(fl);
+}
+// BUT limits (IS VUT, "Max. počet oprav"): a failed compulsory course takes one retake, at most 2 in an academic year and 4
+// in the whole study, and a retake can't fail again; the 2 a semester never binds alone, a year's 2 cover it.
+// over = why the study ended ([kind, year]) or null; left(y) = how many more courses can fail in year y without ending it
+const RETAKES=4,RETAKES_Y=2;
+function failRule(fl){
+  const inY=y=>fl.filter(x=>x.y===y&&!x.again).length,again=fl.find(x=>x.again),yr=["1","2","3","4"].find(y=>inY(y)>RETAKES_Y);
+  const over=again?["again",again.y]:fl.length>RETAKES?["total"]:yr?["year",yr]:null;
+  return {fl,over,inY,left:y=>Math.max(0,Math.min(RETAKES-fl.length,RETAKES_Y-inY(y)))};
 }
 function renderSummary(){
   const t=L(),st=stats();
@@ -351,9 +362,13 @@ function renderSummary(){
   const req=(cls,k,v,s)=>`<div class="req ${cls}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
   const mode=S.view||"sem";
   let h=`<div class="sumhead"><h2 class="sumtitle">${t.viewLbl}</h2><div class="seg slide" data-key="view" role="group" aria-label="${t.viewLbl}"><button type="button" data-view="sem" aria-pressed="${mode==="sem"}">${t.viewSem}</button><button type="button" data-view="all" aria-pressed="${mode==="all"}">${t.viewAll}</button></div><button type="button" class="btn plain" id="share-card">${t.cardBtn}</button></div>`;
-  const fl=failList(),nf=fl.length;checkGameOver(nf);renderGoBand(nf);
-  document.getElementById("summary").classList.toggle("doom",nf>=3);
-  h+=`<div class="failrow"><span class="sr-only">${t.failLbl}</span><span class="strikes big3" data-x="sum"${nf?` data-heat="${Math.min(3,nf)}"`:""}>${[0,1,2].map(i=>`<i class="sb ${i<nf?"x":""}"${i<nf?tip(fl[i]):""}>${i<nf?SBMARK.x:""}</i>`).join("")}</span>${nf>=3?`<span class="note"><b style="color:var(--bad)">${t.fail3}</b></span>`:""}</div>`;
+  // Semester minimum: the year in view's 2 retakes, a ✕ per course failed in it and a crossed-out box for each one the
+  // study's 4 no longer leave; Whole study: all 4 (more once past them). heat 2 = the next compulsory fail this year ends it
+  const fs=fails(),cy=cur()[0],wide=mode==="all",fl=wide?fs.fl:fs.fl.filter(x=>x.y===cy),nf=fl.length;
+  const size=Math.max(wide?RETAKES:RETAKES_Y,nf),free=wide?size-nf:Math.min(size-nf,fs.left(cy));
+  checkGameOver(!!fs.over);renderGoBand(fs.over);
+  document.getElementById("summary").classList.toggle("doom",!!fs.over);
+  h+=`<div class="failrow"><span class="sr-only">${t.failLbl}</span><span class="strikes big3" data-x="sum-${wide?"all":cy}"${nf?` data-heat="${fs.over?3:fs.left(cy)?1:2}"`:""}>${Array.from({length:size},(_,i)=>i<nf?`<i class="sb x"${tip(fl[i].tip)}>${SBMARK.x}</i>`:i<nf+free?`<i class="sb"></i>`:`<i class="sb no"${tip(t.tipNoRetake)}>${SBMARK.no}</i>`).join("")}</span>${fs.over?`<span class="note"><b style="color:var(--bad)">${t.fail3(t.overWhy(...fs.over))}</b></span>`:""}</div>`;
   if(mode==="sem"){
     // Study rule: at least 15 credits in the 1st semester, at least 30 credits in every year
     const c=cur(), isFirst=c==="1W", target=isFirst?15:yearTarget(c[0]), val=isFirst?first:yr;
@@ -429,7 +444,7 @@ function nextStep(d,k,r,vs){
     const miss=k.threshold!=null?k.threshold-k.credPts:0;
     if(miss>0)return d.zeroMax!=null?t.creditT(fmt(miss)):t.credit(fmt(miss));
     if(d.zeroMax!=null&&k.zeros+k.missing>d.zeroMax)return t.zeros(k.missing,k.zeros,d.zeroMax);
-    const pf=k.partFails[0];if(pf)return t.part(pf.n,fmt(pf.min-(num(pf.val)||0)));
+    const pf=k.partFails[0];if(pf)return pf.check?t.tick(pf.n):t.part(pf.n,fmt(pf.min-(num(pf.val)||0)));
   }
   if(d.exam){
     const passedNow=k.lastExam!=null&&k.examOk&&k.total>=50;if(passedNow)return t.done(grade(k.total));
@@ -454,7 +469,7 @@ function courseCard(d){
   const stOpts=(crOnly||cc?["planned","enrolled","passed","failed"]:d.t==="Ex"?["planned","enrolled","passed","failed"]:["planned","enrolled","credit","passed","failed"]);
   const kindLbl=d.k&&d.k!=="C"?t.kind[d.k]:"";
   // what the card shows: the saved status, refined for courses in progress (at risk / course credit reached)
-  const risk=k.fails>=1||(d.zeroMax!=null&&k.zeros>0&&k.zeros>=d.zeroMax);
+  const risk=k.fails>=1||k.zeroRisk;
   const creditShown=(d.t==="Cr+Ex")&&k.creditOk&&(k.threshold!=null||d.zeroMax!=null);
   const vs=r.status!=="enrolled"?r.status:risk?"risk":creditShown?"credit":"enrolled";
   const maxP=k.parts.reduce((a,p)=>a+(num(p.max)||0),0)+(d.exam?d.exam.max:0);
@@ -476,7 +491,7 @@ function courseCard(d){
   if(k.parts.length||!d.free){
     h+=`<div><table class="pts"><tbody>`;
     for(const p of k.parts){
-      h+=`<tr><td><div class="pnm"><span>${esc(p.n)}${p.min?` <span class="minnote">${t.min} ${p.min}</span>`:""}</span>${S.noDates||!(num(p.val)==null||(r.due||{})[p.key])?"":dtField("du|"+id+"|"+p.key,p.n,lock)}</div></td><td class="n"><input type="text" inputmode="decimal" id="v-${id}-${p.key}" data-f="pt" data-c="${id}" data-k="${p.key}" value="${esc(p.val)}"${dis} aria-label="${esc(p.n)}"> / <input type="text" inputmode="decimal" id="m-${id}-${p.key}" data-f="max" data-c="${id}" data-k="${p.key}" value="${esc(p.max)}"${dis} aria-label="${t.max}" style="width:44px;background:transparent;border-color:transparent"></td><td>${p.custom?`<button class="x" type="button" data-del="${id}" data-k="${p.key}" aria-label="×"${dis}>×</button>`:""}</td></tr>`;
+      h+=`<tr><td><div class="pnm"><span>${esc(p.n)}${p.min&&!p.check?` <span class="minnote">${t.min} ${p.min}</span>`:""}</span>${S.noDates||p.done||!(num(p.val)==null||(r.due||{})[p.key])?"":dtField("du|"+id+"|"+p.key,p.n,lock)}</div></td><td class="n">${p.check?`<input type="checkbox" class="pchk" id="v-${id}-${p.key}" data-f="chk" data-c="${id}" data-k="${p.key}"${p.done?" checked":""}${dis} aria-label="${esc(p.n)}">`:`<input type="text" inputmode="decimal" id="v-${id}-${p.key}" data-f="pt" data-c="${id}" data-k="${p.key}" value="${esc(p.val)}"${dis} aria-label="${esc(p.n)}"> / <input type="text" inputmode="decimal" id="m-${id}-${p.key}" data-f="max" data-c="${id}" data-k="${p.key}" value="${esc(p.max)}"${dis} aria-label="${t.max}" style="width:44px;background:transparent;border-color:transparent">`}</td><td>${p.custom?`<button class="x" type="button" data-del="${id}" data-k="${p.key}" aria-label="×"${dis}>×</button>`:""}</td></tr>`;
     }
     if(k.parts.length) h+=`<tr class="sum"><td>${t.sem_total}</td><td class="n mono" data-tw="sem" style="color:var(--ink)">${fmt(k.semPts)} / ${fmt(k.parts.reduce((a,p)=>a+(num(p.max)||0),0))}</td><td></td></tr>`;
     h+=`</tbody></table></div>`;
@@ -488,7 +503,7 @@ function courseCard(d){
     const thr=k.threshold;
     if(d.zeroMax!=null){
       // one box per allowed zero + one more: a second ✕ means the course credit is lost
-      h+=`<div class="failrow"><span class="k">${t.zeroLbl}</span><span class="strikes" data-x="zero-${id}"${k.zeros?` data-heat="${k.zeros>d.zeroMax?3:k.zeros>=d.zeroMax?2:1}"`:""}>${(()=>{const zs=k.parts.filter(p=>!p.custom&&!p.bonus&&num(p.val)===0);return Array.from({length:d.zeroMax+1},(_,i)=>`<i class="sb ${i<k.zeros?"x":""}"${i<k.zeros&&zs[i]?tip(t.tipZero(zs[i].n)):""}>${i<k.zeros?SBMARK.x:""}</i>`).join("")})()}</span></div>`;
+      h+=`<div class="failrow"><span class="k">${t.zeroLbl}</span><span class="strikes" data-x="zero-${id}"${k.zeros?` data-heat="${k.zeros>d.zeroMax?3:k.zeroRisk?2:1}"`:""}>${(()=>{const zs=k.parts.filter(p=>!p.custom&&!p.bonus&&num(p.val)===0);return Array.from({length:d.zeroMax+1},(_,i)=>`<i class="sb ${i<k.zeros?"x":""}"${i<k.zeros&&zs[i]?tip(t.tipZero(zs[i].n)):""}>${i<k.zeros?SBMARK.x:""}</i>`).join("")})()}</span></div>`;
       h+= k.zeros>d.zeroMax?`<div class="verdict bad">${t.zeroBad(k.zeros,d.zeroMax)}</div>`
         : k.creditOk?`<div class="verdict ok">${t.zeroOk}</div>`:"";
     }
@@ -497,11 +512,11 @@ function courseCard(d){
     }
     if(thr!=null&&d.zeroMax==null){
       const miss=Math.max(0,thr-k.semPts);
-      h+= k.creditOk?`<div class="verdict ok">${t.creditOk(thr)}</div>`:`<div class="verdict warn">${miss>0?t.needCredit(fmt(miss),thr):""}${k.partFails.map(p=>`<span>${t.partMin(esc(p.n),p.min)}</span>`).join("")}</div>`;
+      h+= k.creditOk?`<div class="verdict ok">${t.creditOk(thr)}</div>`:`<div class="verdict warn">${miss>0?t.needCredit(fmt(miss),thr):""}${k.partFails.map(p=>`<span>${p.check?t.ns.tick(esc(p.n)):t.partMin(esc(p.n),p.min)}</span>`).join("")}</div>`;
     } else{
       // here a threshold only comes with zeroMax (ILG, IDM): the points still missing from the tests
       const miss=thr!=null&&k.zeros<=d.zeroMax?Math.max(0,thr-k.credPts):0;
-      if(miss||k.partFails.length)h+=`<div class="verdict warn">${miss?t.needCrT(fmt(miss),thr):""}${k.partFails.map(p=>`<span>${t.partMin(esc(p.n),p.min)}</span>`).join("")}</div>`;
+      if(miss||k.partFails.length)h+=`<div class="verdict warn">${miss?t.needCrT(fmt(miss),thr):""}${k.partFails.map(p=>`<span>${p.check?t.ns.tick(esc(p.n)):t.partMin(esc(p.n),p.min)}</span>`).join("")}</div>`;
     }
   }
   if(crOnly&&!k.parts.length) h+=`<div class="src">${t.crOnly}</div>`;
@@ -710,7 +725,8 @@ const tip=s=>` data-tip="${esc(s)}" tabindex="0"`;
 // the ✕ / ✓ in a box is drawn in the failed / passed panel's stroke, so it can draw itself in; the hidden text is what a
 // screen reader read before
 const SBMARK={x:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg><span class="sr-only">✕</span>`,
-  ok:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.75l4.75 4.75L19 7"/></svg><span class="sr-only">✓</span>`};
+  ok:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.75l4.75 4.75L19 7"/></svg><span class="sr-only">✓</span>`,
+  no:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/></svg>`};
 // "what if" slider: drag an exam score and see the total and grade; ticks show where each grade starts
 const WI={};
 function wiRead(d,k,v){const t=L(),tot=fmt(k.semPts+v),g=v<k.exMin?"F":grade(k.semPts+v);return {txt:t.wiOut(v,tot,g),g}}
@@ -866,26 +882,26 @@ function creditsHtml(){
       <span class="pval mono"><b>${x.p}</b> ${t.crPassed}${x.f?`<span class="pf">✕ ${x.f}</span>`:""}</span></div>`).join("");
   h+=`<div class="plegend"><span><i class="sw pass"></i>${t.ccPass}</span><span><i class="sw prog"></i>${t.ccProg}</span><span><i class="sw pln"></i>${t.planPlan}</span>${anyF?`<span><i class="sw fail"></i>${t.ccFail}</span>`:""}</div>`;
   // one verdict: the minimum only counts passed credits; "can't reach" when even everything still open would not be enough
-  const tgt=v==="sem"?(c==="1W"?15:null):yearTarget(y),fl=failList().length;
+  const tgt=v==="sem"?(c==="1W"?15:null):yearTarget(y),fs=fails(),fl=!!fs.over,left=fs.left(y);
   let vd;
-  if(fl>=3)vd=["bad",t.crOver];
+  if(fl)vd=["bad",t.crOver(t.overWhy(...fs.over))];
   else if(tgt==null)vd=["info",t.crSemNote(y)];
   else if(P>=tgt)vd=["ok",t.crMet(tgt)];
   else if(P+G+N<tgt)vd=["bad",t.crCant(tgt,P+G+N)];
   else vd=["warn",t.crNeed(tgt-P,G+N)];
   h+=`<div class="verdict ${vd[0]}">${vd[1]}</div>`;
   // am I safe: the credits you could still lose and reach the minimum; a failed course that is not an optional one
-  // counts toward the 3 that end the study (failList), so with 2 already only optional courses are safe to fail
+  // uses a retake (fails()), so with none left this year only optional courses are safe to fail
   const sl=rows.map(x=>x.sl),open=allCourses().filter(d=>{const r=cs(d.c);return sl.includes(r.taken)&&["enrolled","credit","planned"].includes(r.status)});
   const yr=tgt==null?[slotSum(y+"W"),slotSum(y+"S")]:rows,st=tgt??yearTarget(y),sum=f=>yr.reduce((a,x)=>a+f(x),0),sP=sum(x=>x.p),sO=sum(x=>x.g+x.n);
-  if(fl<3&&sP<st&&sP+sO>=st){const s=sP+sO-st,ok=allCourses().filter(d=>{const r=cs(d.c);return yr.some(x=>x.sl===r.taken)&&["enrolled","credit","planned"].includes(r.status)&&d.cr<=s&&(d.k==="E"||fl<2)}).map(d=>d.c);
-    h+=`<p class="pmut">${ok.length?t.safeYes(s,st,ok.join(", "))+(fl===2?t.safe3:""):t.safeNo(st)}</p>`}
+  if(!fl&&sP<st&&sP+sO>=st){const s=sP+sO-st,ok=allCourses().filter(d=>{const r=cs(d.c);return yr.some(x=>x.sl===r.taken)&&["enrolled","credit","planned"].includes(r.status)&&d.cr<=s&&(d.k==="E"||(r.enroll!==2&&fs.left(r.taken[0])>0))}).map(d=>d.c);
+    h+=`<p class="pmut">${ok.length?t.safeYes(s,st,ok.join(", "))+(!left?t.safe3:""):t.safeNo(st)}</p>`}
   // resit budget: exam terms still open from the planned one on, in the courses running now
   const ex=open.filter(d=>d.exam&&cs(d.c).status!=="planned").map(d=>3-planOf(calc(d),cs(d.c))).filter(n=>n>0);
-  if(fl<3&&ex.length)h+=`<p class="pmut">${t.budget(ex.reduce((a,n)=>a+n,0),ex.length,3-fl)}</p>`;
-  if(v==="year"&&fl<3){const e=yearCr(y);if(e>0&&e<60)h+=`<p class="pmut">${t.crHalf(e,Math.ceil(e/2))}</p>`}
+  if(!fl&&ex.length)h+=`<p class="pmut">${t.budget(ex.reduce((a,n)=>a+n,0),ex.length,left+1)}</p>`;
+  if(v==="year"&&!fl){const e=yearCr(y);if(e>0&&e<60)h+=`<p class="pmut">${t.crHalf(e,Math.ceil(e/2))}</p>`}
   if(v==="year"&&P+G+N+F>65)h+=`<div class="verdict ${P+G+N+F>80?"bad":"warn"}">${t.cr65(P+G+N+F)}</div>`;
-  if(fl<3){const sc=rows.map(x=>scholarLine(x.sl)).join("");if(sc)h+=sc+schMore()}
+  if(!fl){const sc=rows.map(x=>scholarLine(x.sl)).join("");if(sc)h+=sc+schMore()}
   if(v==="year"&&y===thesisYear())h+=endHtml();
   return h+`</div>`;
 }
@@ -929,7 +945,7 @@ function endHtml(){
     <ul class="endl">${li}</ul>${sh?`<p class="pmut">${t.endFrom}</p>`:""}`;
 }
 // the whole-study view only adds the game-over line; the year and semester verdicts already say it
-function failNote(){return failList().length>=3?`<div class="verdict bad">${L().crOver}</div>`:""}
+function failNote(){const o=fails().over,t=L();return o?`<div class="verdict bad">${t.crOver(t.overWhy(...o))}</div>`:""}
 // the beta portal button sits under the version list too, so it stays reachable once 4.9.0 is no longer the newest log entry
 const betaBtn=()=>{const e=CHANGELOG.find(x=>x.link),k=LI();if(!e)return"";const l=esc(e.link[1][k]||e.link[1][1]);return`<a class="btn plain logbeta" href="${e.link[0]}" target="_blank" rel="noopener" title="${l}" aria-label="${l}"><span class="betalogo">${HMARK()}<b>Hulko</b><i>BETA</i></span></a>`};
 const reorderLink=key=>S.order&&S.order[key]?` <button type="button" class="linkbtn reord" data-reorder="${key}">↺ ${L().resetOrder}</button>`:"";

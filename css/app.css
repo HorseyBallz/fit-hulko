@@ -208,7 +208,7 @@ body.inlog .mbox.sets{max-width:460px;grid-template-columns:1fr}
 /* an update of a major version (4.1, 4.2 …): the same blue, quieter */
 .logitem.sub{border-color:color-mix(in srgb,var(--blue) 25%,var(--line));background:color-mix(in srgb,var(--blue) 3%,var(--card))}
 .logitem.sub.on{border-color:color-mix(in srgb,var(--blue) 65%,var(--line))}
-.lmaj.sub{background:none;color:var(--v4ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--v4glow) 45%,transparent)}
+.lmaj.sub{background:none;color:var(--v4sub,var(--v4ink));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--v4glow) 45%,transparent)}
 .logmain.sub{border-color:color-mix(in srgb,var(--blue) 25%,var(--line))}
 .logmajor.sub{padding:12px 16px;opacity:.92}
 .logmajor.sub span{font-size:clamp(24px,5.6vw,32px)}
@@ -415,6 +415,11 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .shk{transform-box:view-box;transform-origin:16px 11px;transition:transform .32s cubic-bezier(.2,.9,.3,1.4)}
 .slider.tap:hover .shk{transform:translateY(-1px)}
 .slider.tap.open .shk{transform:translateY(-3px) rotate(28deg)}
+/* way back to hulko.xyz: a quiet labelled link that belongs to the Open button above it */
+.ghome{display:inline-flex;align-items:center;gap:7px;margin-top:-14px;padding:11px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;transition:color .2s,background-color .2s}
+.ghome svg{width:16px;height:16px;flex:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.ghome:hover{color:var(--ink);background:var(--blue-soft)}
+.ghome:hover svg{transform:translateX(-2px)}
 .gnote{margin:0;max-width:320px;text-align:center;font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.secret.nope{animation:shake .4s}}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -684,6 +689,7 @@ table.pts td{padding:4px 0;border-bottom:1px dashed var(--line);vertical-align:m
 table.pts td:first-child{width:100%;padding-right:8px}
 table.pts td.n{white-space:nowrap;text-align:right;color:var(--muted)}
 table.pts input{width:56px;text-align:right;font-family:var(--f-mono);padding:3px 6px}
+table.pts input.pchk{width:18px;height:18px;padding:0;margin:0 4px;accent-color:var(--ok)}
 table.pts tr.sum td{border-bottom:0;font-weight:600;padding-top:6px}
 .minnote{font-size:11px;color:var(--warn)}
 .x{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px;font-size:14px}
@@ -851,12 +857,14 @@ a.btn{display:inline-block;text-decoration:none}
 .sb{width:22px;height:22px;padding:0;border:1.5px solid var(--line);border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;line-height:1}
 .sb.x{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
 .sb.ok{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+/* a retake the study no longer has: struck through in ink grey, so it never reads as a failed (red) course */
+.sb.no{border-color:color-mix(in srgb,var(--muted) 55%,var(--line));color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,var(--card))}
 /* the mark is drawn, sized from the box's font size (the big Progress boxes get a bigger one); calm mode draws it in (drawMarks) */
 .sb svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 /* rising danger on the ✕ rows
-   1 = a warning: soft red, a faint steady glow, no pulse (1 failed course, 1 failed exam term)
-   2 = serious: stronger red, slow pulse (2 failed courses, last exam term left, the one allowed 0 in IDM / ILG used)
-   3 = game over: deep red, the same glow a little stronger and a little faster (3 failed courses, course failed, two 0s)
+   1 = a warning: soft red, a faint steady glow, no pulse (a failed course, 1 failed exam term)
+   2 = serious: stronger red, slow pulse (no retake left this year, last exam term left, the one allowed 0 in IDM / ILG used)
+   3 = game over: deep red, the same glow a little stronger and a little faster (past the retake limits, course failed, two 0s)
    every pulse starts on one shared clock (syncPulses), so all ✕ on the page, and the Progress box, breathe together */
 .strikes[data-heat] .sb.x{transition:background-color .3s,box-shadow .3s}
 .strikes[data-heat="1"] .sb.x{background:color-mix(in srgb,var(--bad) 16%,var(--bad-soft));box-shadow:0 0 6px color-mix(in srgb,var(--bad) 35%,transparent)}
@@ -896,8 +904,8 @@ a.btn{display:inline-block;text-decoration:none}
 .failrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .failrow .k{font-size:12px;color:var(--muted)}
 .big3 .sb{width:30px;height:30px;font-size:17px;border-radius:8px}
-/* Progress: the three failed-course boxes sit alone on the panel's centre line (the label is for screen readers only);
-   the note at 3 goes on its own line below, so it never pushes the boxes off centre */
+/* Progress: the failed-course boxes (one per allowed retake) sit alone on the panel's centre line (the label is for screen readers only);
+   the note (retakes used, or why the study ended) goes on its own line below, so it never pushes the boxes off centre */
 .summary>.failrow{flex-direction:column}
 .summary>.failrow .note{text-align:center}
 .addel>summary,.addt>summary{cursor:pointer;list-style:none}

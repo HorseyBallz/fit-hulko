@@ -490,7 +490,7 @@ function urgency(d,k,r){
   let u=10;const du=nextDue(d,k,r);
   if(du)u+=Math.max(0,60-du.n*4);
   if(d.exam)u+=[0,25,55][Math.min(2,k.fails)];
-  if(d.zeroMax!=null&&k.zeros===d.zeroMax)u+=45;
+  if(k.zeroRisk)u+=45;
   if((d.t==="Cr+Ex"||d.t==="Cr")&&!k.creditOk)u+=15;
   return u;
 }
@@ -672,11 +672,11 @@ function renderUpNext(){
   const t=L(),box=document.getElementById("upnext"),items=[];
   for(const d of allCourses()){
     const r=cs(d.c);if(r.status!=="enrolled"&&r.status!=="credit")continue;
-    const k=calc(d),risk=k.fails>=1||(d.zeroMax!=null&&k.zeros>0&&k.zeros>=d.zeroMax);
+    const k=calc(d),risk=k.fails>=1||k.zeroRisk;
     const vs=risk?"risk":r.status==="credit"||((d.t==="Cr+Ex")&&k.creditOk&&(k.threshold!=null||d.zeroMax!=null))?"credit":"enrolled";
     const n=nextStep(d,k,r,vs);if(!n)continue;
     const du=nextDue(d,k,r),u=urgency(d,k,r);
-    items.push({d,n,du,u,hot:(du&&du.n<=3)||k.fails>=2||(d.zeroMax!=null&&k.zeros===d.zeroMax),vs});
+    items.push({d,n,du,u,hot:(du&&du.n<=3)||k.fails>=2||(k.zeroRisk&&k.zeros===d.zeroMax),vs});
   }
   items.sort((a,b)=>b.u-a.u);
   box.parentElement.classList.toggle("empty",!items.length);

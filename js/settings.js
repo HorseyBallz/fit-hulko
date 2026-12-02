@@ -24,6 +24,7 @@ function renderSettings(){
   const g=document.getElementById("set-btn");g.setAttribute("aria-label",t.settings);g.title=t.settings;
   const sr=document.getElementById("srch-btn");sr.setAttribute("aria-label",t.srchBtn);sr.title=t.srchBtn+" (/)";
   const x=document.getElementById("exit-btn");x.setAttribute("aria-label",t.exitBtn);x.title=t.exitBtn;
+  const hb=document.getElementById("home-btn");hb.setAttribute("aria-label",t.homeBtn);hb.title=t.homeBtn;
 }
 function setPerf(p){
   perf=p;try{localStorage.setItem(PERF_KEY,p)}catch(e){}

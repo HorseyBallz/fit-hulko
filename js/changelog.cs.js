@@ -3,6 +3,9 @@
 const CODENAMES_CS={4:"Pojmenovaná podle orloje na náměstí Svobody v Brně, protože verze 4 je celá o čase: termíny zkoušek, odevzdání a odpočty.",
   5:"Pojmenovaná podle vily Tugendhat v brněnských Černých Polích, funkcionalistického domu od Miese van der Rohe, protože verze 5 je o pořádku a jasnosti: klidnější, oficiálnější vzhled a zábava v samostatném režimu."};
 const CHANGELOG_CS={
+"5.0.1":{t:"Limity oprav",
+ f:["Neúspěšné předměty se řídí limity oprav VUT: nejvýš 2 za ročník a 4 za celé studium, a opakovaný předmět už nesmí být neúspěšný. Postup ukazuje 2 políčka ročníku, který právě prohlížíš, přeškrtnutá, když ti na ně studium už nenechává opravu, a Celé studium ukazuje všechny 4. Když studium skončí, řekne, který limit byl překročen",
+  "Historie verzí v tmavém režimu: štítek Tugendhat u 5.0.1 nebyl vidět a ten u 5.0.0 se ztrácel ve tmě; oba jsou teď dobře čitelné"]},
 "5.0.0":{t:"Zimní aktualizace",
  n:["Nový, oficiální vzhled: hladké zaoblené karty a pruhy, nové písmo a teplá zimní žlutá pro tlačítka, tvou volbu a nejbližší termín. Světlý nebo tmavý režim se řídí tvým zařízením",
   "Vánoce: světýlka, jemný sníh a čepice na logu od 1. prosince do 6. ledna a adventní kalendář, který ti ukáže den, když Hulko ten den poprvé otevřeš, až do 24., kdy ti popřeje Veselé Vánoce (tlačítko dole na stránce ho otevře znovu). Vejde se na každou obrazovku: na nízké, například na notebooku, se zmenší, aby bylo vidět všech 24 okének. Nastavení → Zobrazení → Vánoce vypnou každou část",
@@ -20,7 +23,8 @@ const CHANGELOG_CS={
   "Na beta stránce má hudba v zábavném režimu druhou píseň, Pirate Token: její mince se zatočí při každém „Pirate token“, malé mince kolem ní krouží a v refrénu prší a každé slovo se ukáže, když zazní. ⏭ na přehrávači přepíná písně a vybraná hraje i příště"],
  i:["Historie verzí je seskupená podle hlavní verze (v5, v4 … v1); každá skupina začíná svou x.0, plynule se rozbaluje a sbaluje a verze 5 má vlastní barvy",
   "ISM: zápočet potřebuje aspoň 8 bodů a aspoň 1 bod u tabule",
-  "ILG a IDM: zápočet už nepotřebuje bod u tabule; body u tabule zůstávají bonus",
+  "ILG a IDM: řádek za tabuli je teď zaškrtávací políčko, protože nedává body navíc; zápočet potřebuje, aby byl zaškrtnutý",
+  "ILG a IDM: 0 z poslední písemky už předmět neohrozí, protože další 0 už přijít nemůže",
   "Tracker se teď ve výchozím stavu otevírá tlačítkem; posouvání doprava nebo doleva zůstává v Nastavení → Tvoje údaje",
   "Vymazání i s nastavením tě vrátí na stránku s posuvníkem a průvodce se otevře, až ho posuneš. Vymazání bez něj ponechá všechna nastavení, i rozložení",
   "Stipendium: poznámka o 5 % nejlepších je v Dalších stipendiích, takže se k ní dostaneš i na telefonu a klávesnicí"],

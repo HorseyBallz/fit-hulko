@@ -170,6 +170,7 @@ document.addEventListener("input",e=>{
   else if(f==="max"){if(el.dataset.k.startsWith("p"))r.maxOv[el.dataset.k]=num(el.value);else{const x=r.extra.find(x=>x.id===el.dataset.k);if(x)x.max=num(el.value)}}
   else if(f==="exam"){r.exam[+el.dataset.k]=el.value;exTyping=c+"|"+el.dataset.k}
   else if(f==="credit")r.credit=num(el.value);
+  else if(f==="chk"){r.pts[el.dataset.k]=el.checked?"1":"";logIt({c,f:"pt",k:el.dataset.k,n:partName(c,el.dataset.k),a:el.checked?"":"✓",b:el.checked?"✓":""});renderHistory()}
   // a date is stored as you pick or type it; the card redraws on "change" (below), so typing day / month / year is not interrupted
   else return;
   if(f==="pt"){const x=r.extra.find(x=>x.id===el.dataset.k);if(x)x.val=el.value}
@@ -293,7 +294,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.dtedit){if(dtEdit!==b.dataset.dtedit)dtOpen(b.dataset.dtedit);return}
   if(b.dataset.reorder){const key=b.dataset.reorder;delete S.order[key];glide();changed();return}
   if(b.id==="reset-btn"){closeSettings(true);openReset(1);return}
-  if(b.id==="exit-btn"){if(S.quickExit)return lockAgain();openReset(failList().length>=3?"overexit":"exit");return}
+  if(b.id==="exit-btn"){if(S.quickExit)return lockAgain();openReset(fails().over?"overexit":"exit");return}
   if(b.id==="go-band-undo"){const c=lastFailed();if(c)unfail(c);return}
   if(b.id==="go-band-over"){openReset("over");return}
   if(b.id==="wel-replay"){closeSettings(true);openWelcome();return}

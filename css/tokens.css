@@ -44,10 +44,12 @@
 :root[data-mode="light"]{--v4a:#e3edf9;--v4b:#c5d9f1;--v4ink:#1f4f8f;--v4glow:#5a90dc}
 :root[data-mode="dark"]{--v4a:#1b2a3d;--v4b:#2a4266;--v4ink:#d3e3f8;--v4glow:#7fb0ef}
 /* version 5 in the version history: the winter yellow with dark text in both themes; a version's group and page take its major's colours through data-maj */
-:root{--v5a:#fdf0d2;--v5b:#f5b80c;--v5ink:#1f1600;--v5glow:#f5b80c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--v5a:#3a2c08;--v5b:#ffc940;--v5ink:#1a1300;--v5glow:#ffc940}}
-:root[data-theme="dark"],:root[data-mode="dark"]{--v5a:#3a2c08;--v5b:#ffc940;--v5ink:#1a1300;--v5glow:#ffc940}
-:root[data-mode="light"]{--v5a:#fdf0d2;--v5b:#f5b80c;--v5ink:#1f1600;--v5glow:#f5b80c}
-[data-maj="5"]{--v4a:var(--v5a);--v4b:var(--v5b);--v4ink:var(--v5ink);--v4glow:var(--v5glow)}
+:root{--v5a:#fdf0d2;--v5b:#f5b80c;--v5ink:#1f1600;--v5glow:#f5b80c;--v5sub:#1f1600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--v5a:#f0b429;--v5b:#ffc940;--v5ink:#1a1300;--v5glow:#ffc940;--v5sub:#ffc940}}
+:root[data-theme="dark"],:root[data-mode="dark"]{--v5a:#f0b429;--v5b:#ffc940;--v5ink:#1a1300;--v5glow:#ffc940;--v5sub:#ffc940}
+:root[data-mode="light"]{--v5a:#fdf0d2;--v5b:#f5b80c;--v5ink:#1f1600;--v5glow:#f5b80c;--v5sub:#1f1600}
+/* v5's ink is for text on its yellow, so in dark mode it stays dark; --v4sub is the codename's colour straight on the card
+   (an update's tag has no fill), which has to flip with the theme. v4 has no --v4sub: its ink already flips */
+[data-maj="5"]{--v4a:var(--v5a);--v4b:var(--v5b);--v4ink:var(--v5ink);--v4glow:var(--v5glow);--v4sub:var(--v5sub)}
 /* the mark's yellow: the button colour unless a colour theme sets its own */
 :root{--wmark:var(--pri)}
