@@ -3,6 +3,9 @@
 const CODENAMES_CS={4:"Pojmenovaná podle orloje na náměstí Svobody v Brně, protože verze 4 je celá o čase: termíny zkoušek, odevzdání a odpočty.",
   5:"Pojmenovaná podle vily Tugendhat v brněnských Černých Polích, funkcionalistického domu od Miese van der Rohe, protože verze 5 je o pořádku a jasnosti: klidnější, oficiálnější vzhled a zábava v samostatném režimu."};
 const CHANGELOG_CS={
+"5.0.3":{t:"Bezpečnější starší verze",
+ f:["Historie verzí už nenabízí verze před 4.6.1. Kód pro přenos nebo odkaz na synchronizaci načetly bez kontroly, takže upravený odkaz mohl v Hulku spustit cizí kód. Pokud byla vybraná některá z nich, otevře se nejnovější",
+  "Když se Hulko spustí bez připojení, novou verzi teď hledá hned, jak se k němu vrátíš online, a ne až za hodinu"]},
 "5.0.2":{t:"Plynulejší aktualizace",
  n:["Aktualizace: po stisknutí Aktualizovat zůstane obrazovka s plnícím se pruhem, dokud se neotevře nová verze. Pruh s aktualizací má teď vedle Aktualizovat i Zrušit; po zrušení aktualizace počká v Nastavení → O aplikaci a v Historii verzí a žlutá tečka na ozubeném kolečku Nastavení ukáže, kam se přesunula"],
  i:["Pruh s aktualizací se ukáže, jen když vyjde novější Hulko, ne ve starší verzi vybrané v Historii verzí; tam tě na nejnovější vrátí žlutý rámeček v Nastavení"],
