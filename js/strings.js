@@ -317,7 +317,7 @@ Object.assign(T.en,{
   pinOff:v=>`Hulko ${v} couldn't be opened, so the newest version opened instead.`,
   funT:"Fun mode",funDesc:"Goofy animations and a rubber-duck cursor.",funDescSong:"Goofy animations, a rubber-duck cursor, and two songs, Claude's Plan and Pirate Token, with their lyrics, the page moving to the beat.",funPlay:"Play the song",funPause:"Pause the song",funNext:"Next song",funOnT:"Turn on",funMusT:"Music",funMusD:"Claude's Plan and Pirate Token, their lyrics and the page moving to the beat",funCurT:"Rubber-duck cursor",funAnimT:"Goofy animations",funAnimD:"Confetti, stamps, glows and wobbly buttons",funRaceT:"Reaper race",funRaceD:"The reaper and the running stickman on the deadline bar, instead of the line",
   pinWay:"To come back, open Settings there and pick Back to the newest.",pinWayOld:"To come back, use Back to the newest at the bottom of the screen.",
-  upNew:v=>`Hulko ${v} is out`,upBtn:"Update",logNew:v=>`Update available · ${v}`
+  upNew:v=>`Hulko ${v} is out`,upBtn:"Update",upGoing:v=>`Updating to Hulko ${v}…`,upCancel:"Cancel",upAvail:"Update available",upTo:v=>`Update to ${v}`,upLater:"You can update any time in Settings → About",logNew:v=>`Update available · ${v}`
 });
 Object.assign(T.sk,{
   pinUse:"Používať túto verziu",pinIn:"Používaná",pinT:v=>`Prepnúť na Hulko ${v}?`,pinYes:"Prepnúť",
@@ -326,6 +326,6 @@ Object.assign(T.sk,{
   pinOff:v=>`Hulko ${v} sa nedalo otvoriť, preto sa otvorila najnovšia verzia.`,
   funT:"Zábavný režim",funDesc:"Bláznivé animácie a kurzor v tvare gumenej kačičky.",funDescSong:"Bláznivé animácie, kurzor gumená kačička a dve piesne, Claude's Plan a Pirate Token, s textom, stránka sa hýbe do rytmu.",funPlay:"Prehrať pieseň",funPause:"Pozastaviť pieseň",funNext:"Ďalšia pieseň",funOnT:"Zapnúť",funMusT:"Hudba",funMusD:"Claude's Plan a Pirate Token, ich text a stránka, ktorá sa hýbe do rytmu",funCurT:"Kurzor gumená kačička",funAnimT:"Bláznivé animácie",funAnimD:"Konfety, pečiatky, žiara a kývajúce sa tlačidlá",funRaceT:"Preteky so smrtkou",funRaceD:"Smrtka a bežiaci panáčik na lište termínu namiesto čiary",
   pinWay:"Späť sa dostaneš v jej Nastaveniach cez Späť na najnovšiu.",pinWayOld:"Späť sa dostaneš tlačidlom Späť na najnovšiu dole na obrazovke.",
-  upNew:v=>`Vyšlo Hulko ${v}`,upBtn:"Aktualizovať",logNew:v=>`Dostupná aktualizácia · ${v}`
+  upNew:v=>`Vyšlo Hulko ${v}`,upBtn:"Aktualizovať",upGoing:v=>`Aktualizujem na Hulko ${v}…`,upCancel:"Zrušiť",upAvail:"Dostupná aktualizácia",upTo:v=>`Aktualizovať na ${v}`,upLater:"Aktualizovať môžeš kedykoľvek v Nastaveniach → O aplikácii",logNew:v=>`Dostupná aktualizácia · ${v}`
 });
 const TYPE={en:{"Cr+Ex":"Course credit + exam","Ex":"Exam","Cr":"Course credit","ClCr":"Graded course credit"},sk:{"Cr+Ex":"Zápočet + skúška","Ex":"Skúška","Cr":"Zápočet","ClCr":"Klasifikovaný zápočet"}};

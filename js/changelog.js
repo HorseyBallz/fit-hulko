@@ -1,7 +1,7 @@
 /* ---------- App version: the newest entry of the version log (data auto-saves do not count) ---------- */
 // like an app release: small fixes go into the current version, a new feature set gets the next number (3.5 → 3.6),
 // a big change starts a new major (3.x → 4.0)
-const APP_VER="5.0.1",APP_DATE="2026-12-03";
+const APP_VER="5.0.2",APP_DATE="2026-12-03";
 // every major version is named after a Brno landmark, the way macOS versions are named after places in California:
 // its x.0 opens with the name in big letters, and the updates after it (x.1, x.2 …) wear the same colours, quieter
 const CODENAMES={5:{n:"Tugendhat",why:["Named after Villa Tugendhat in Brno's Černá Pole, the functionalist house by Mies van der Rohe, because version 5 is about order and clarity: a calmer, more official look, with the fun kept in its own mode.","Pomenovaná podľa vily Tugendhat v brnianskych Černých Poliach, funkcionalistického domu od Miesa van der Rohe, lebo verzia 5 je o poriadku a jasnosti: pokojnejší, oficiálnejší vzhľad a zábava v samostatnom režime."]},4:{n:"Orloj",why:["Named after the astronomical clock on Brno's Freedom Square, because version 4 is all about time: exam dates, deadlines and countdowns.","Pomenovaná podľa orloja na náměstí Svobody v Brne, lebo verzia 4 je celá o čase: termíny skúšok, odovzdania a odpočty."]}};
@@ -11,6 +11,11 @@ const codeOf=e=>CODENAMES[parseInt(e.v,10)];
    v = version; major = a major update (glows in the list and opens with its codename); n / i / f = new / improved /
    fixed, each item [English, Slovak] */
 const CHANGELOG=[
+ {v:"5.0.2",d:"2026-12-03",t:["Smoother updates","Plynulejšie aktualizácie"],
+  n:[["Updating: press Update and a screen with a filling bar stays up until the new version opens. The update bar now has Cancel next to Update; after Cancel the update waits in Settings → About and in Version history, and a yellow dot on the Settings gear shows where it went","Aktualizácia: po stlačení Aktualizovať zostane obrazovka s napĺňajúcim sa pruhom, kým sa neotvorí nová verzia. Pruh s aktualizáciou má teraz vedľa Aktualizovať aj Zrušiť; po zrušení aktualizácia počká v Nastaveniach → O aplikácii a v Histórii verzií a žltá bodka na ozubenom kolieske Nastavení ukáže, kam sa presunula"]],
+  i:[["The update bar only shows when a newer Hulko is out, not in an older version picked in Version history; there, the yellow box in Settings takes you back to the newest","Pruh s aktualizáciou sa ukáže, len keď vyjde novšie Hulko, nie v staršej verzii vybranej v Histórii verzií; tam ťa na najnovšiu vráti žltý rámček v Nastaveniach"]],
+  f:[["Update could reopen the same old version, so the bar came straight back; it now opens the new version right away","Aktualizovať mohlo znova otvoriť tú istú starú verziu, takže sa pruh hneď vrátil; teraz rovno otvorí novú verziu"],
+     ["On phones the update bar no longer squeezes its text onto three lines","Na telefónoch pruh s aktualizáciou už nestláča text do troch riadkov"]]},
  {v:"5.0.1",d:"2026-12-03",t:["Retake limits","Limity opráv"],
   f:[["Failed courses follow the BUT retake limits: at most 2 in a year and 4 in the whole study, and a retaken course can't fail again. Progress shows the 2 boxes of the year you're looking at, crossed out when your studies have no retake left for them, and Whole study shows all 4. When your studies end, it says which limit was broken","Neúspešné predmety sa riadia limitmi opráv VUT: najviac 2 za ročník a 4 za celé štúdium, a opakovaný predmet už nesmie byť neúspešný. Postup ukazuje 2 políčka ročníka, ktorý práve pozeráš, prečiarknuté, keď ti na ne štúdium už nenecháva opravu, a Celé štúdium ukazuje všetky 4. Keď sa štúdium skončí, povie, ktorý limit bol prekročený"],
      ["Version history in dark mode: the Tugendhat tag next to 5.0.1 was invisible and the one next to 5.0.0 faded into the dark; both read clearly now","História verzií v tmavom režime: štítok Tugendhat pri 5.0.1 nebolo vidieť a ten pri 5.0.0 sa strácal v tme; oba sú teraz dobre čitateľné"]]},

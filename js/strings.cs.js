@@ -144,7 +144,7 @@ T.cs=Object.assign({},T.sk,{
   pinOff:v=>`Hulko ${v} se nepodařilo otevřít, proto se otevřela nejnovější verze.`,
   funT:"Zábavný režim",funDesc:"Bláznivé animace a kurzor ve tvaru gumové kachničky.",funDescSong:"Bláznivé animace, kurzor gumová kachnička a dvě písně, Claude's Plan a Pirate Token, s textem, stránka se hýbe do rytmu.",funPlay:"Přehrát píseň",funPause:"Pozastavit píseň",funNext:"Další píseň",funOnT:"Zapnout",funMusT:"Hudba",funMusD:"Claude's Plan a Pirate Token, jejich text a stránka, která se hýbe do rytmu",funCurT:"Kurzor gumová kachnička",funAnimT:"Bláznivé animace",funAnimD:"Konfety, razítka, záře a kývající se tlačítka",funRaceT:"Závod se smrtkou",funRaceD:"Smrtka a běžící panáček na liště termínu místo čáry",
   pinWay:"Zpět se dostaneš v jejím Nastavení přes Späť na najnovšiu.",pinWayOld:"Zpět se dostaneš tlačítkem Späť na najnovšiu dole na obrazovce.",
-  upNew:v=>`Vyšlo Hulko ${v}`,upBtn:"Aktualizovat",logNew:v=>`Dostupná aktualizace · ${v}`,
+  upNew:v=>`Vyšlo Hulko ${v}`,upBtn:"Aktualizovat",upGoing:v=>`Aktualizuji na Hulko ${v}…`,upCancel:"Zrušit",upAvail:"Dostupná aktualizace",upTo:v=>`Aktualizovat na ${v}`,upLater:"Aktualizovat můžeš kdykoli v Nastavení → O aplikaci",logNew:v=>`Dostupná aktualizace · ${v}`,
   advT:"Adventní kalendář",advLeft:n=>`Do Štědrého dne ${n===1?"zbývá 1 den":n<5?`zbývají ${n} dny`:`zbývá ${n} dní`}`,advXmas:"Veselé Vánoce!",
   xmasT:"Vánoce",xmasD:"Sníh, světýlka, čepice a adventní kalendář",xsnow:"Sníh",xlights:"Světýlka",xhat:"Čepice na logu",xadvent:"Adventní kalendář",xadventD:"Otevře se sám jednou denně až do 24."
 });

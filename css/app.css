@@ -963,10 +963,30 @@ input.optq{width:100%;background:var(--paper);border:1px solid var(--line);borde
 /* versions: the entry page's version line, the in use / use button in Version history, the band when a newer one is out */
 .gver{margin:0;font-size:12px;color:var(--muted);letter-spacing:.02em}
 .veruse{margin:0}
-.updband{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:8px 8px 8px 16px;border-radius:12px;background:var(--ink);color:var(--paper);box-shadow:0 6px 24px rgba(0,0,0,.2);font-size:14px}
-.updband .btn{background:var(--paper);color:var(--ink);border-color:transparent}
+.updband{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:8px 8px 8px 16px;border-radius:12px;background:var(--ink);color:var(--paper);box-shadow:0 6px 24px rgba(0,0,0,.2);font-size:14px}
+.updband span{margin-right:4px}
+.updband .btn{background:var(--paper);color:var(--ink);border-color:transparent;white-space:nowrap}
+.updband .btn.ghost{background:transparent;color:var(--paper);border-color:color-mix(in srgb,var(--paper) 30%,transparent)}
+.updband .btn.ghost:hover{background:color-mix(in srgb,var(--paper) 10%,transparent)}
+/* it rises from below and settles with a small overshoot, once each time it appears */
+@media (prefers-reduced-motion:no-preference){.updband{animation:updpop .5s cubic-bezier(.2,1.4,.4,1) both}}
+@keyframes updpop{from{opacity:0;transform:translateX(-50%) translateY(28px) scale(.9)}60%{opacity:1}}
+/* after Cancel: the gear the band flew into pings in the button yellow and keeps a dot; Settings' update row lights up */
+.gear.upddot{position:relative}
+.gear.upddot::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 2px var(--paper)}
+.gear.updping{animation:updping .9s ease-out 3}
+@keyframes updping{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--pri) 75%,transparent)}to{box-shadow:0 0 0 14px color-mix(in srgb,var(--pri) 0%,transparent)}}
+.setrow.updflash{position:relative;isolation:isolate}
+.setrow.updflash::before{content:"";position:absolute;inset:4px -8px;border-radius:9px;background:var(--pri);opacity:0;z-index:-1;pointer-events:none;animation:updflash 1.8s ease-out}
+@keyframes updflash{18%,62%{opacity:.32}40%{opacity:.1}}
 /* under toasts (51) and pop-ups (60); on phones above the bottom bar, like the toasts */
 @media (max-width:640px){.updband{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+/* Update pressed: the page colour covers everything until the new version replaces it (also hides the reload's blank moment) */
+.updscr{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:var(--paper);color:var(--ink);text-align:center}
+.updscr p{margin:0;font-size:16px;font-weight:600;text-wrap:balance}
+.updbar{width:min(240px,70vw);height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.updbar i{display:block;height:100%;border-radius:inherit;background:var(--pri);transform:scaleX(0);transform-origin:left}
+@media (prefers-reduced-motion:no-preference){.updscr{animation:fadein .18s ease-out}}
 /* the official look (fun mode off): no celebration or alarm loops, the deadline bar marks time with a plain line instead of
    the reaper and the running student (fun mode's race switch, data-race, brings them and the race colours back), and the end
    of the study is a calm page; fun mode's animations (data-fun) keep the rest */

@@ -10,6 +10,6 @@ self.addEventListener("fetch",e=>{
   // the user count and version check (/api/…) are always asked fresh and never kept; audio streams in ranges, which a cache can't hold
   const r=e.request,p=new URL(r.url).pathname;if(r.method!=="GET"||p.startsWith("/api/")||/\.(mp3|m4a|ogg)$/.test(p))return;
   // navigation preload starts the page's request while the worker starts up; /__beta/ pages (the beta's tester admin) are never kept
-  e.respondWith(Promise.resolve(e.preloadResponse).then(pr=>pr||fetch(r)).then(res=>{if(!p.startsWith("/__beta/")&&(res.ok||res.type==="opaque")){const copy=res.clone();caches.open(CACHE).then(c=>c.put(r,copy))}return res})
+  e.respondWith(Promise.resolve(e.preloadResponse).then(pr=>pr||fetch(r)).then(res=>{if(!p.startsWith("/__beta/")&&(res.ok||res.type==="opaque")){const copy=res.clone();caches.open(CACHE).then(c=>c.put(/^\/(js|css)\//.test(p)?p:r,copy))}return res})
     .catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==="navigate"?caches.match("./"):undefined))));
 });
