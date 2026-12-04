@@ -220,7 +220,8 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("toggle",e=>{
   const d=e.target;if(!d.classList||!d.classList.contains("course")||d.closest(".stage"))return;
-  S.open=S.open||{};const k=d.id.slice(2);if(d.open)S.open[k]=1;else delete S.open[k];localSave();
+  // a redraw fires this too, with nothing changed: saving then would bounce between two open tabs (app.js "storage")
+  S.open=S.open||{};const k=d.id.slice(2);if(!!S.open[k]!==d.open){if(d.open)S.open[k]=1;else delete S.open[k];localSave()}
   if(d.open)requestAnimationFrame(syncPulses);
 },true);
 // undo a fail (the card's button, the game-over screen, the red band): back to how the course was before the change that
@@ -282,7 +283,9 @@ document.addEventListener("click",e=>{
     const el=document.getElementById(j),off=j==="sems"?document.getElementById("picker").offsetHeight+12:12;
     scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:noMotion()?"auto":"smooth"});return}
   if(b.dataset.histmore){histN+=50;renderHistory();return}
-  if(b.dataset.histclear){S.log=[];renderHistory();changed();return}
+  // the entry of a course that is failed now stays: the game-over band's "undo the last fail" finds the course by it
+  if(b.dataset.histclear){const old=S.log||[];S.log=old.filter(x=>x.f==="status"&&x.b==="failed"&&cs(x.c).status==="failed").slice(-1);renderHistory();changed();
+    undoToast(L().histCleared,()=>{S.log=old;renderHistory();changed()});return}
   if(b.dataset.upmore){upAll=!upAll;renderUpNext();return}
   if(b.dataset.crv){S.crView=b.dataset.crv;crMorph(()=>stay("#planbox",renderSide));changed();return}
   if(b.dataset.crstep){const d=+b.dataset.crstep,c=cur(),v=S.crView||"year",ys=slotsShown();
@@ -302,6 +305,7 @@ document.addEventListener("click",e=>{
   if(b.id==="set-btn"){openSettings();return}
   if(b.id==="set-close"){closeSettings();return}
   if(b.id==="bk-save"){saveBackup();return}
+  if(b.id==="bk-undo"){undoRestore();return}
   if(b.id==="tr-send"){closeSettings(true);openTransfer(true);return}
   if(b.id==="tr-recv"){closeSettings(true);openTransfer(false);return}
   if(b.id==="bkr-now"){saveBackup().then(renderBkRemind);return}
@@ -319,13 +323,14 @@ document.addEventListener("click",e=>{
   if(b.id==="bk-load"){bkMsg("");document.getElementById("bk-file").click();return}
   if(b.dataset.perf){setPerf(b.dataset.perf);return}
   if(b.id==="qx-sw"){S.quickExit=!S.quickExit;if(!S.quickExit)delete S.quickExit;b.setAttribute("aria-checked",String(!!S.quickExit));changed();return}
+  if(b.dataset.al){const v=+b.dataset.al;if(v===15)delete S.lockMin;else S.lockMin=v;renderSettings();syncSegs();changed();return}
   if(b.dataset.gm){if(b.dataset.gm==="tap")delete S.opener;else S.opener=b.dataset.gm;renderSettings();syncSegs();changed();return}
   if(b.id==="pc-sw"){S.preciseCd=!S.preciseCd;if(!S.preciseCd)delete S.preciseCd;b.setAttribute("aria-checked",String(!!S.preciseCd));rerender();changed();return}
   if(b.id==="tt-load"){document.getElementById("tt-file").click();return}
   if(b.id==="tt-del"){delete S.tt;renderSettings();rerender();changed();return}
   if(b.id==="dt-sw"){S.noDates=!S.noDates;if(!S.noDates)delete S.noDates;b.setAttribute("aria-checked",String(!S.noDates));rerender();changed();return}
   if(b.dataset.acc){setAcc(b.dataset.acc);return}
-  if(b.id==="th-light"||b.id==="th-dark"){try{localStorage.setItem("fit-theme",b.id.slice(3))}catch(e){}applyTheme();return}
+  if(b.id==="th-light"||b.id==="th-dark"||b.id==="th-auto"){setTheme(b.id.slice(3));return}
   if(b.dataset.view){S.view=b.dataset.view;glideWins([winEl("summary")],()=>stay("#summary",render));changed();return}
   // another course view: the courses fade in at their new height (the windows below just follow) and the page stays put;
   // in Deck / Side the picked tile comes into view, and from deep in a long Grid the page glides up to the new view
@@ -416,9 +421,8 @@ if(location.hostname.startsWith("beta.")){document.title="Hulko Beta";
   document.querySelectorAll("h1").forEach(h=>{if(h.textContent.trim()==="Hulko")h.insertAdjacentHTML("afterend",'<span class="betatag">BETA</span>')})}
 (async function boot(){
   let server=null;
-  // a connection that never answers must not keep the page blank (your data is in this browser); inside Claude the
-  // file is the saved data itself, so it is waited for
-  try{const r=await fetch("data/state.json",{cache:"no-store",signal:window.claude||!AbortSignal.timeout?undefined:AbortSignal.timeout(3000)});if(r.ok)server=await r.json()}catch(e){}
+  // the saved data inside Claude (the artifact's data/state.json); the public site has no such file, so it doesn't wait for one
+  if(window.claude)try{const r=await fetch("data/state.json",{cache:"no-store"});if(r.ok)server=await r.json()}catch(e){}
   const local=localLoad();
   const serverHasData=server&&server.courses&&Object.keys(server.courses).length;
   load(serverHasData?server:(local&&local.s)||server||null);

@@ -103,6 +103,7 @@ function catFind(code,slot){
   for(const s of [slot,...SLOTS]){const x=(CAT[s]||[]).find(r=>r[0]===code);if(x)return x}
   return null;
 }
+const catRows=s=>CAT[s]||[];
 function addOptional(code,slot){
   const x=catFind(code,slot);if(!x||S.electives.some(e=>e.c===code))return false;
   S.electives.push({c:x[0],en:x[1],sk:x[2],cr:x[3],t:x[4],g:x[5],id:x[6],s:slot});

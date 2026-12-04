@@ -1,7 +1,7 @@
 /* ---------- App version: the newest entry of the version log (data auto-saves do not count) ---------- */
 // like an app release: small fixes go into the current version, a new feature set gets the next number (3.5 → 3.6),
 // a big change starts a new major (3.x → 4.0)
-const APP_VER="5.0.3",APP_DATE="2026-12-03";
+const APP_VER="5.1.0",APP_DATE="2026-12-04";
 // every major version is named after a Brno landmark, the way macOS versions are named after places in California:
 // its x.0 opens with the name in big letters, and the updates after it (x.1, x.2 …) wear the same colours, quieter
 const CODENAMES={5:{n:"Tugendhat",why:["Named after Villa Tugendhat in Brno's Černá Pole, the functionalist house by Mies van der Rohe, because version 5 is about order and clarity: a calmer, more official look, with the fun kept in its own mode.","Pomenovaná podľa vily Tugendhat v brnianskych Černých Poliach, funkcionalistického domu od Miesa van der Rohe, lebo verzia 5 je o poriadku a jasnosti: pokojnejší, oficiálnejší vzhľad a zábava v samostatnom režime."]},4:{n:"Orloj",why:["Named after the astronomical clock on Brno's Freedom Square, because version 4 is all about time: exam dates, deadlines and countdowns.","Pomenovaná podľa orloja na náměstí Svobody v Brne, lebo verzia 4 je celá o čase: termíny skúšok, odovzdania a odpočty."]}};
@@ -11,6 +11,21 @@ const codeOf=e=>CODENAMES[parseInt(e.v,10)];
    v = version; major = a major update (glows in the list and opens with its codename); n / i / f = new / improved /
    fixed, each item [English, Slovak] */
 const CHANGELOG=[
+ {v:"5.1.0",d:"2026-12-04",t:["Fewer surprises","Menej prekvapení"],
+  n:[["Settings → Auto-lock: Hulko hides your points after 15 minutes without use, after an hour, or never","Nastavenia → Automatické zamknutie: Hulko skryje body po 15 minútach bez používania, po hodine alebo nikdy"],
+     ["Theme has a third choice, Auto, so Hulko follows your system's light or dark mode again","Motív má tretiu možnosť, Auto, takže Hulko znova nasleduje svetlý alebo tmavý režim systému"],
+     ["Search (/ or Ctrl/⌘ K) also finds optional courses you haven't added yet; picking one adds it to its semester","Hľadanie (/ alebo Ctrl/⌘ K) nájde aj voliteľné predmety, ktoré ešte nemáš pridané; výberom ho pridáš do jeho semestra"],
+     ["A timetable with exams in it fills in the exam dates of courses that have none yet; the message after the import can undo it","Rozvrh so skúškami doplní termíny skúšok predmetom, ktoré ešte žiadne nemajú; správa po importe to vie vrátiť"],
+     ["Loading a backup, a code or sync can be undone: from the message right after, or in Settings → Backup and devices → Undo the last load","Nahratie zálohy, kódu alebo synchronizácie sa dá vrátiť: zo správy hneď potom alebo v Nastaveniach → Záloha a zariadenia → Vrátiť posledné nahratie"]],
+  i:[["Two open copies of Hulko (the app and a browser tab, or two tabs) keep each other's changes instead of overwriting them","Dve otvorené kópie Hulka (aplikácia a karta v prehliadači alebo dve karty) si navzájom nechajú zmeny, namiesto toho, aby ich prepísali"],
+     ["Clear history can be undone, and it keeps what Undo the last fail needs","Vymazanie histórie sa dá vrátiť a zostane v nej to, čo potrebuje Vrátiť posledný neúspech"],
+     ["Countdowns and dates move on by themselves after midnight while Hulko stays open","Odpočty a termíny sa po polnoci posunú samy, aj keď Hulko zostane otvorené"],
+     ["Hulko opens faster on a slow connection: it no longer waits for a file that only exists inside Claude","Hulko sa na pomalom pripojení otvorí rýchlejšie: už nečaká na súbor, ktorý existuje len v Claude"],
+     ["Backups and transfer codes now say which faculty's tracker they come from, and another faculty's data is refused instead of replacing yours","Zálohy a kódy na prenos teraz hovoria, z trackera ktorej fakulty sú, a dáta inej fakulty sa odmietnu namiesto toho, aby nahradili tvoje"]],
+  f:[["Timetable import missed courses whose code starts with a digit, has a hyphen or a small letter (0A8, XPC-FCE2, BPC-FY1B, IMHa)","Import rozvrhu vynechal predmety, ktorých kód začína číslicou, má pomlčku alebo malé písmeno (0A8, XPC-FCE2, BPC-FY1B, IMHa)"],
+     ["Paste from Studis with the whole page read a code with a hyphen wrong and said the page was another course","Vloženie zo Studisu s celou stránkou prečítalo kód s pomlčkou zle a tvrdilo, že stránka je iný predmet"],
+     ["A failed English or technical elective now offers Retake next year: it counts toward the fail limits, while its card said you didn't have to retake it","Neúspešný predmet z angličtiny alebo technický voliteľný teraz ponúka Opakovať budúci rok: počíta sa do limitu neúspechov, hoci jeho karta tvrdila, že ho opakovať nemusíš"],
+     ["Optional courses graded without points (ICP, IJA, IVS…) showed 50 pts to pass forever; a classified credit now also needs every row's minimum","Voliteľné predmety hodnotené bez bodov (ICP, IJA, IVS…) navždy ukazovali 50 b do úspechu; klasifikovaný zápočet teraz potrebuje aj minimum každého riadku"]]},
  {v:"5.0.3",d:"2026-12-03",t:["Safer old versions","Bezpečnejšie staršie verzie"],
   f:[["Version history no longer offers versions before 4.6.1. They loaded a transfer code or sync link without checking it, so a crafted link could run someone else's code in Hulko. If one of them was picked, the newest opens instead","História verzií už neponúka verzie pred 4.6.1. Kód na prenos alebo odkaz na synchronizáciu načítali bez kontroly, takže upravený odkaz mohol v Hulku spustiť cudzí kód. Ak bola vybraná niektorá z nich, otvorí sa najnovšia"],
      ["When Hulko starts without a connection, it now checks for a new version as soon as you come back to it online, not an hour later","Keď sa Hulko spustí bez pripojenia, novú verziu teraz hľadá hneď, ako sa k nemu vrátiš online, a nie až o hodinu"]]},

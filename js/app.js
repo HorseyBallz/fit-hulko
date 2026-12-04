@@ -1,5 +1,7 @@
 /* ---------- State ---------- */
 const LS="fit-index-state-v1";
+// which tracker this is: backups and transfer codes carry it, since every faculty's tracker reads the same format
+const FAC="fit";
 let S=null, artifact=null, canPublish=true, dirty=false, timer=null;
 const cur=()=>S.current||"1W";
 function defaults(){
@@ -64,6 +66,7 @@ function clean(json){
   if("log" in st)st.log=Array.isArray(st.log)?st.log.filter(logOk).slice(-300):[];
   if("tt" in st){if(isObj(st.tt)&&Array.isArray(st.tt.ev))st.tt.ev=st.tt.ev.filter(e=>isObj(e)&&typeof e.c==="string"&&typeof e.d==="string"&&dtOk(e.d)&&typeof e.s==="number");else delete st.tt}
   if("avgGoal" in st&&typeof st.avgGoal!=="number")delete st.avgGoal;
+  if("lockMin" in st&&![0,60].includes(st.lockMin))delete st.lockMin;
   st.electives=(Array.isArray(st.electives)?st.electives:[]).filter(e=>{
     if(!isObj(e)||typeof e.c!=="string")return false;
     const c=e.c.replace(/[^\p{L}\p{N}_-]/gu,"").slice(0,12);
@@ -82,6 +85,15 @@ function load(json){
   S=Object.assign(defaults(),clean(json));
 }
 function localSave(){try{localStorage.setItem(LS,JSON.stringify({at:Date.now(),s:S}))}catch(e){}}
+// another tab (or the installed app next to a browser tab) saved: take its data, so this tab's next save doesn't undo it.
+// Nothing is saved or sent from here (that tab already did); the semester on screen stays
+addEventListener("storage",e=>{
+  if(e.key!==LS||!S||e.storageArea!==localStorage)return;
+  let r=null;try{r=JSON.parse(e.newValue||"null")}catch(x){}
+  const keep={lang:S.lang},here=S.current;
+  load(Object.assign((r&&r.s)||{},keep));migrate();loadedQuiet();allCourses().forEach(d=>autoStatus(d.c));if(here)S.current=here;
+  rerender();renderHistory();
+});
 function localLoad(){try{const r=JSON.parse(localStorage.getItem(LS)||"null");return r}catch(e){return null}}
 
 /* ---------- Saving: publish data/state.json through the artifact capability, plus a device copy ---------- */
@@ -164,7 +176,7 @@ function calc(d){
   // did the course pass on points? (decides when the "add credits" button appears)
   let passedPts=false;
   if(d.exam) passedPts=examOk&&total>=50&&(d.t!=="Cr+Ex"||creditOk||(threshold==null&&!d.zeroMax&&!d.creditUnknown&&!partFails.length));
-  else if(d.t==="ClCr") passedPts=anyPts&&semPts>=50;
+  else if(d.t==="ClCr") passedPts=anyPts&&semPts>=50&&!partFails.length;
   else if(d.t==="Cr"&&parts.length) passedPts=creditOk&&threshold!=null;
   // one box per exam term: X = failed attempt, ✓ = passed
   const marks=tries.map(x=>x==null?"":(x>=exMin&&semPts+x>=50?"ok":"x"));
@@ -452,7 +464,7 @@ function nextStep(d,k,r,vs){
     if(left<=0)return t.retake;
     return left===3?t.exam(need):left===1?t.lastTry(need):t.resits(need,left);
   }
-  if(cc){const n=50-k.semPts;return n>0?t.toPass(fmt(n)):t.done(grade(k.semPts))}
+  if(cc&&k.parts.length){const n=50-k.semPts;return n>0?t.toPass(fmt(n)):t.done(grade(k.semPts))}
   if(d.t==="Cr")return k.parts.length&&k.creditOk?t.done(""):t.waitCr;
   return "";
 }
@@ -477,13 +489,13 @@ function courseCard(d){
   const ticks=[k.threshold!=null&&d.zeroMax==null?k.threshold:null,(d.exam||cc)&&maxP>=50?50:null].filter(v=>v!=null&&v<maxP);
   const bar=maxP>0&&r.status!=="planned"?`<span class="cbar" aria-hidden="true"><b data-tw="bar" style="width:${Math.min(100,got/maxP*100)}%"></b>${ticks.map(v=>`<i style="left:${v/maxP*100}%"></i>`).join("")}</span>`:"";
   let h=`<details class="course" data-st="${esc(r.status)}" data-vs="${vs}" id="c-${id}" ${S.open&&S.open[id]?"open":""}><summary title="${t.dragTip}">
-   <span class="code">${esc(d.c)}</span><span class="cname">${esc(nm(d))}</span>${r.status!=="planned"&&k.parts.length?`<span class="cpts mono" data-tw="pts">${fmt(k.semPts)}${d.exam?"":" / "+fmt(k.parts.reduce((a,p)=>a+(num(p.max)||0),0))} ${t.ptU}</span>`:""}
+   <span class="code">${esc(d.c)}</span><span class="cname">${esc(nm(d))}</span>${r.status!=="planned"&&k.parts.some(p=>!p.check)?`<span class="cpts mono" data-tw="pts">${fmt(k.semPts)}${d.exam?"":" / "+fmt(k.parts.reduce((a,p)=>a+(num(p.max)||0),0))} ${t.ptU}</span>`:""}
    <span class="cmeta"><span class="pill ${vs}">${t.st[vs]}</span><span class="mono">${d.cr} ${t.cr}</span><span>${TYPE[S.lang][d.t]||d.t}</span>${kindLbl?`<span>${kindLbl}</span>`:""}${r.enroll===2?`<span style="color:var(--warn)">${t.e2}</span>`:""}${r.note&&r.note.trim()?`<span class="hasnote" title="${esc(r.note.trim())}">✎ ${t.noteLbl}</span>`:""}</span>${bar}${(()=>{const n=nextStep(d,k,r,vs),du=nextDue(d,k,r);return n?`<span class="next">${du?`<b class="due${du.n<=3?" soon":""}">${du.name?esc(du.name)+" · ":""}${cdText(du.iso,du.m)}</b> · `:""}${esc(n)}</span>`:""})()}
   </summary><div class="cbody">`;
   if(failView)return h+(r.status==="passed"?passPanel(d,k):failPanel(d,k,r))+`</div></details>`;
   h+=`<div class="row strow">
    <label>${t.status}<select id="st-${id}" data-f="status" data-c="${id}">${stOpts.map(o=>`<option value="${o}" ${o===r.status?"selected":""}>${t.st[o]}</option>`).join("")}</select></label>
-   ${r.status==="failed"&&r.enroll===1&&SLOTS.indexOf(r.taken)+2<SLOTS.length?`<button class="btn" type="button" data-retake="${id}">${t.retake}</button>`:""}
+   ${r.status==="failed"&&d.k!=="E"&&r.enroll===1&&SLOTS.indexOf(r.taken)+2<SLOTS.length?`<button class="btn" type="button" data-retake="${id}">${t.retake}</button>`:""}
   </div>`;
   if(r.enroll===2&&r.status!=="passed") h+=`<div class="verdict warn">${t.repeatWarn}</div>`;
   if(r.enroll===2) h+=`<button class="linkbtn" type="button" data-unretake="${id}" style="justify-self:start">↶ ${t.undoRetake}</button>`;
@@ -547,11 +559,12 @@ function courseCard(d){
   h+=`</div></div></details>`;
   return h;
 }
-// the panel a failed course shows: why it failed, and the two ways forward
+// the panel a failed course shows: why it failed, and the two ways forward. Only a free elective (E) needs no retake;
+// a compulsory elective counts in fails() like a compulsory course, so it gets the Retake button too
 function failPanel(d,k,r){
-  const t=L(),id=d.c,canRetake=!d.opt&&r.enroll===1&&SLOTS.indexOf(r.taken)+2<SLOTS.length;
+  const t=L(),id=d.c,canRetake=d.k!=="E"&&r.enroll===1&&SLOTS.indexOf(r.taken)+2<SLOTS.length;
   const why=d.zeroMax!=null&&k.zeros>d.zeroMax?t.fvZero:d.exam&&k.fails>=3?t.fvExam:k.creditLost?t.fvCredit:t.fvManual;
-  const next=d.opt?t.fvOpt:r.enroll===2?t.fvLast:!canRetake?t.fvEnd:"";
+  const next=d.k==="E"?t.fvOpt:r.enroll===2?t.fvLast:!canRetake?t.fvEnd:"";
   return `<div class="failview"><span class="fx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></span><b>${t.fvT}</b><p>${why}${next?`<br>${next}`:""}</p>
     <div class="fbtns">${canRetake?`<button class="btn" type="button" data-retake="${id}">${t.retake}</button>`:d.opt?`<button class="btn plain" type="button" data-rmel="${id}">${t.remove}</button>`:""}
     <button class="btn plain" type="button" data-unfail="${id}">↶ ${t.fvUndo}</button></div></div>`;
@@ -1001,6 +1014,7 @@ function render(){
   for(const l of ["en","sk","cs"])document.getElementById("lang-"+l).setAttribute("aria-pressed",S.lang===l);
   document.getElementById("th-light").textContent=t.light;
   document.getElementById("th-dark").textContent=t.dark;
+  document.getElementById("th-auto").textContent=t.thAuto;
   applyTheme();
   const lg=document.getElementById("logo");setLogo(lg);lg.alt=t.logoAlt;snapSoon();
   renderSettings();
@@ -1079,9 +1093,12 @@ function setFavicon(a){
     .replace("<path",`<style>svg{color:#15171c}.n{fill:${c0}}@media (prefers-color-scheme:dark){svg{color:#eceef2}.n{fill:${c1}}}</style><path`);
   l.href="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
+// light / dark is kept per device; auto forgets the choice, so the page follows the system again
+function setTheme(m){try{m==="auto"?localStorage.removeItem("fit-theme"):localStorage.setItem("fit-theme",m)}catch(e){}applyTheme()}
 function applyTheme(){
   let m=null;try{m=localStorage.getItem("fit-theme")}catch(e){}
-  if(m)document.documentElement.setAttribute("data-mode",m);
+  // no saved choice (Auto): the page follows the system's light or dark mode
+  if(m)document.documentElement.setAttribute("data-mode",m);else document.documentElement.removeAttribute("data-mode");
   const dark=m?m==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
   // the browser's own bars (the public site's theme-color) wear the page colour of the theme in use
   document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.content=(m?dark:/dark/.test(x.media))?"#0e0f12":"#f5f6f8");
@@ -1091,8 +1108,9 @@ function applyTheme(){
     st.setProperty("--accent-soft",`color-mix(in srgb,${c} 14%,var(--card))`)}
   setFavicon(a);
   document.querySelectorAll(".swatches").forEach(e=>{e.innerHTML=swHtml(dark);e.setAttribute("aria-label",L().accT)});
-  document.getElementById("th-light").setAttribute("aria-pressed",!dark);
-  document.getElementById("th-dark").setAttribute("aria-pressed",dark);
+  document.getElementById("th-light").setAttribute("aria-pressed",m==="light");
+  document.getElementById("th-dark").setAttribute("aria-pressed",m==="dark");
+  document.getElementById("th-auto").setAttribute("aria-pressed",!m);
   syncSegs();
 }
 
