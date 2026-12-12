@@ -22,3 +22,14 @@
 > Hulko pre FIT je teraz v **[HorseyBallz/vut-hulko](https://github.com/HorseyBallz/vut-hulko)**, v priečinku **[`fit-hulko`](https://github.com/HorseyBallz/vut-hulko/tree/main/fit-hulko)**, spolu s trackermi pre ostatné fakulty VUT. Nové verzie, releasy (`fit-v*`) a [hlásenia chýb](https://github.com/HorseyBallz/vut-hulko/issues) patria tam.
 
 ### ▶ Aplikácia stále beží na **[fit.hulko.xyz](https://fit.hulko.xyz)**
+
+---
+
+<a id="cesky"></a>
+
+> [!WARNING]
+> **Tento repozitář je ukončený.** Už se neaktualizuje (poslední verze zde: 5.1.3).
+>
+> Hulko pro FIT je teď v **[HorseyBallz/vut-hulko](https://github.com/HorseyBallz/vut-hulko)**, ve složce **[`fit-hulko`](https://github.com/HorseyBallz/vut-hulko/tree/main/fit-hulko)**, spolu s trackery pro ostatní fakulty VUT. Nové verze, vydání (`fit-v*`) a [hlášení chyb](https://github.com/HorseyBallz/vut-hulko/issues) patří tam.
+
+### ▶ Aplikace stále běží na **[fit.hulko.xyz](https://fit.hulko.xyz)**
